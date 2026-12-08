@@ -1,353 +1,1062 @@
-use std::collections::{HashMap, HashSet};
-use std::iter::Sum;
-use std::path::PathBuf;
+use std::collections::{BTreeMap, HashMap};
+use std::ffi::CStr;
+use std::mem::MaybeUninit;
+use std::ops::ControlFlow;
+use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::str::FromStr;
 
-use anyhow::{Result, bail};
-use lazy_regex::{Lazy, Regex, lazy_regex};
 use log::trace;
 
 use crate::gpu_usage::{GpuIdentifier, GpuUsageStats};
 use crate::npu_usage::NpuUsageStats;
 use crate::pci_slot::PciSlot;
-use crate::util::read_parsed;
 
-const DRM_DRIVER: &str = "drm-driver";
-const DRM_PDEV: &str = "drm-pdev";
+/// Character device majors used by DRM (`/dev/dri`) and accel (`/dev/accel`).
+const DRM_CHAR_MAJOR: u32 = 226;
+const ACCEL_CHAR_MAJOR: u32 = 261;
 
-static RE_DRM_KIB: Lazy<Regex> = lazy_regex!(r"(\d+)\s*KiB");
-static RE_DRM_TIME: Lazy<Regex> = lazy_regex!(r"(\d+)\s*ns");
-static RE_DRM_UNITS: Lazy<Regex> = lazy_regex!(r"(\d+)");
+/// Buffer size for `getdents64` directory reads on `/proc/<pid>/fd`.
+const DIRENT_BUF_SIZE: usize = 4096;
+/// Prefix buffer for `readlinkat` on `/proc/<pid>/fd/<n>`.
+const LINK_BUF_SIZE: usize = 256;
+/// Typical kernel `fdinfo` files are a few hundred bytes to ~2 KiB.
+const FDINFO_STACK_BUF_SIZE: usize = 4096;
+/// Upper bound when falling back to heap allocation for unusually large `fdinfo` files.
+const FDINFO_MAX_SIZE: usize = 256 * 1024;
 
-static GFX_NS_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> = Lazy::new(|| {
-    HashMap::from_iter([
-        ("amdgpu", vec!["drm-engine-compute", "drm-engine-gfx"]),
-        ("i915", vec!["drm-engine-render", "drm-engine-compute"]),
-        ("v3d", vec!["drm-engine-render"]),
-    ])
-});
-
-static GFX_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-cycles-rcs"])]));
-
-static GFX_TOTAL_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-total-cycles-rcs"])]));
-
-static COMPUTE_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-cycles-ccs"])]));
-
-static COMPUTE_TOTAL_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-total-cycles-ccs"])]));
-
-static ENC_NS_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> = Lazy::new(|| {
-    HashMap::from_iter([
-        ("amdgpu", vec!["drm-engine-enc"]),
-        ("i915", vec!["drm-engine-video"]),
-    ])
-});
-
-static ENC_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-cycles-vcs"])]));
-
-static ENC_TOTAL_CYCLES_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("xe", vec!["drm-total-cycles-vcs"])]));
-
-static DEC_NS_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("amdgpu", vec!["drm-engine-dec"])]));
-
-static NPU_NS_FIELDS: Lazy<HashMap<&str, Vec<&str>>> =
-    Lazy::new(|| HashMap::from_iter([("amdxdna_accel_driver", vec!["drm-engine-npu-amdxdna"])]));
-
-static MEM_DRM_FIELDS: Lazy<HashMap<&str, Vec<&str>>> = Lazy::new(|| {
-    HashMap::from_iter([
-        ("amdgpu", vec!["drm-memory-gtt", "drm-memory-vram"]),
-        ("amdxdna_accel_driver", vec!["drm-total-memory"]),
-        ("i915", vec!["drm-total-local0", "drm-total-system0"]),
-        ("v3d", vec!["drm-total-memory"]),
-        ("xe", vec!["drm-total-gtt", "drm-total-vram0"]),
-    ])
-});
-
-pub type FdKey = (libc::pid_t, usize);
-
-#[derive(Debug, Clone)]
-pub struct Fdinfo {
-    pub pid: libc::pid_t,
-    pub fdinfo_num: usize,
-    pub content: HashMap<String, String>,
+#[derive(Debug, Default)]
+pub struct DrmUsageStats {
+    pub gpu: BTreeMap<GpuIdentifier, GpuUsageStats>,
+    pub npu: BTreeMap<PciSlot, NpuUsageStats>,
 }
 
-fn parse_fdinfo<S: Into<String>>(file_contents: S) -> HashMap<String, String> {
-    file_contents
-        .into()
-        .lines()
-        .filter_map(|line| line.split_once(':'))
-        .map(|(name, value)| (name.trim().to_string(), value.trim().to_string()))
-        .collect::<HashMap<_, _>>()
+/// Reusable scratch buffers shared across processes during one `/proc` scan so that
+/// non-DRM processes allocate nothing on the heap and do not re-initialize large stack
+/// buffers on every process.
+pub struct FdinfoScratch {
+    dirent_buf: [u8; DIRENT_BUF_SIZE],
+    link_buf: [u8; LINK_BUF_SIZE],
+    stack_buf: [u8; FDINFO_STACK_BUF_SIZE],
+    overflow_buf: Vec<u8>,
+    rdev_gpu_cache: HashMap<(u32, u32), GpuIdentifier>,
 }
 
-pub fn collect_fdinfos(
-    pid: libc::pid_t,
-    non_gpu_fdinfos: &mut HashSet<FdKey>,
-    non_npu_fdinfos: &mut HashSet<FdKey>,
-    symlink_cache: &mut HashMap<FdKey, PathBuf>,
-) -> Result<Vec<Fdinfo>> {
-    let fdinfo_dir = PathBuf::from(format!("/proc/{pid}/fdinfo"));
-    let fd_dir = PathBuf::from(format!("/proc/{pid}/fd"));
+impl Default for FdinfoScratch {
+    fn default() -> Self {
+        Self {
+            dirent_buf: [0u8; DIRENT_BUF_SIZE],
+            link_buf: [0u8; LINK_BUF_SIZE],
+            stack_buf: [0u8; FDINFO_STACK_BUF_SIZE],
+            overflow_buf: Vec::new(),
+            rdev_gpu_cache: HashMap::new(),
+        }
+    }
+}
 
-    let mut seen_targets: HashMap<PathBuf, usize> = HashMap::new();
-    let mut return_vec = Vec::new();
+#[inline]
+fn retry_eintr(mut op: impl FnMut() -> libc::c_int) -> libc::c_int {
+    loop {
+        let ret = op();
+        if ret < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+            continue;
+        }
+        return ret;
+    }
+}
 
-    for entry in std::fs::read_dir(fdinfo_dir)? {
-        let entry = entry?;
-        let fdinfo_path = entry.path();
+#[inline]
+fn retry_eintr_isize(mut op: impl FnMut() -> isize) -> isize {
+    loop {
+        let ret = op();
+        if ret < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+            continue;
+        }
+        return ret;
+    }
+}
 
-        let fd_num = fdinfo_path
-            .file_name()
-            .and_then(|osstr| osstr.to_str())
-            .unwrap_or("0")
-            .parse::<usize>()
-            .unwrap_or(0);
+fn open_dir_cstr(path: &CStr) -> Option<OwnedFd> {
+    let fd = retry_eintr(|| {
+        // SAFETY: `path` is a NUL-terminated C string.
+        unsafe {
+            libc::open(
+                path.as_ptr(),
+                libc::O_RDONLY | libc::O_DIRECTORY | libc::O_CLOEXEC,
+            )
+        }
+    });
+    if fd < 0 {
+        None
+    } else {
+        // SAFETY: `fd` is a newly opened, valid file descriptor.
+        Some(unsafe { OwnedFd::from_raw_fd(fd) })
+    }
+}
 
-        let is_cached_non_gpu = non_gpu_fdinfos.contains(&(pid, fd_num));
-        let is_cached_non_npu = non_npu_fdinfos.contains(&(pid, fd_num));
+#[cfg(test)]
+fn open_dir_at(dir_fd: RawFd, name: &CStr) -> Option<OwnedFd> {
+    let fd = retry_eintr(|| {
+        // SAFETY: `dir_fd` is an open directory FD and `name` is a NUL-terminated C string.
+        unsafe {
+            libc::openat(
+                dir_fd,
+                name.as_ptr(),
+                libc::O_RDONLY | libc::O_DIRECTORY | libc::O_CLOEXEC,
+            )
+        }
+    });
+    if fd < 0 {
+        None
+    } else {
+        // SAFETY: `fd` is a newly opened, valid file descriptor.
+        Some(unsafe { OwnedFd::from_raw_fd(fd) })
+    }
+}
 
-        let fd_symlink = fd_dir.join(fd_num.to_string());
-        let symlink_target = {
-            if let Some(cached_target) = symlink_cache.get(&(pid, fd_num)) {
-                Some(cached_target.clone())
+/// Iterate entries of an open directory FD via `getdents64` using a caller-provided
+/// buffer, avoiding glibc `fdopendir`'s 32 KiB per-process heap allocation.
+fn for_each_dir_entry(
+    dir_fd: RawFd,
+    buf: &mut [u8; DIRENT_BUF_SIZE],
+    mut f: impl FnMut(&CStr) -> ControlFlow<()>,
+) {
+    loop {
+        let n = loop {
+            // SAFETY: `dir_fd` is a valid open directory FD and `buf` is valid writable memory.
+            let ret =
+                unsafe { libc::syscall(libc::SYS_getdents64, dir_fd, buf.as_mut_ptr(), buf.len()) };
+            if ret < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+                continue;
+            }
+            break ret;
+        };
+        if n <= 0 {
+            break;
+        }
+        let n = n as usize;
+        let mut offset = 0usize;
+        // Linux `struct linux_dirent64` layout:
+        // d_ino (u64, 0..8), d_off (i64, 8..16), d_reclen (u16, 16..18), d_type (u8, 18), d_name (19..)
+        while offset + 19 < n {
+            let reclen = u16::from_ne_bytes([buf[offset + 16], buf[offset + 17]]) as usize;
+            if reclen < 20 || offset + reclen > n {
+                break;
+            }
+            let name_region = &buf[offset + 19..offset + reclen];
+            if let Ok(name) = CStr::from_bytes_until_nul(name_region)
+                && f(name).is_break()
+            {
+                return;
+            }
+            offset += reclen;
+        }
+    }
+}
+
+/// Whether `mode` and device `major` describe a DRM or accel character device.
+#[inline]
+#[must_use]
+fn is_drm_device(mode: u32, major: u32) -> bool {
+    (mode & libc::S_IFMT) == libc::S_IFCHR && matches!(major, DRM_CHAR_MAJOR | ACCEL_CHAR_MAJOR)
+}
+
+/// Filter `/proc/<pid>/fd/<n>` symlink targets purely in memory before touching `fstatat`.
+///
+/// `readlinkat` on `/proc/<pid>/fd/<n>` resolves `d_path` strictly from kernel dcache
+/// without invoking the target filesystem's `->getattr()`. Restricting `fstatat` to
+/// `/dev/...` candidates prevents hangs on disconnected FUSE (`gvfsd-fuse`, `sshfs`),
+/// 9p, or NFS mounts and skips sockets, pipes, anon_inodes, regular files, and common
+/// non-DRM devices in a single syscall. Because `libdrm` and standard Linux container
+/// runtimes expose DRM and accel device nodes under `/dev/...`, non-`/dev/` targets
+/// (such as private `mknod` nodes outside `/dev`) are intentionally skipped rather than
+/// falling back to opening `/proc/<pid>/fdinfo/<fd>` on every regular file FD each tick.
+#[inline]
+#[must_use]
+fn should_stat_fd_target(target: &[u8]) -> bool {
+    if !target.starts_with(b"/dev/") {
+        return false;
+    }
+    if target.starts_with(b"/dev/shm/") || target.starts_with(b"/dev/pts/") {
+        return false;
+    }
+    !matches!(
+        target,
+        b"/dev/null"
+            | b"/dev/zero"
+            | b"/dev/full"
+            | b"/dev/urandom"
+            | b"/dev/random"
+            | b"/dev/tty"
+            | b"/dev/ptmx"
+    )
+}
+
+/// Classify an open FD entry relative to `/proc/<pid>/fd` without heap allocation,
+/// returning `(rdev_major, rdev_minor)` for DRM/accel character devices.
+fn classify_drm_fd(
+    fd_dir_fd: RawFd,
+    name: &CStr,
+    link_buf: &mut [u8; LINK_BUF_SIZE],
+) -> Option<(u32, u32)> {
+    let link_len = retry_eintr_isize(|| {
+        // SAFETY: `fd_dir_fd` is an open directory FD, `name` is NUL-terminated,
+        // and `link_buf` is valid writable memory.
+        unsafe {
+            libc::readlinkat(
+                fd_dir_fd,
+                name.as_ptr(),
+                link_buf.as_mut_ptr().cast::<libc::c_char>(),
+                link_buf.len(),
+            )
+        }
+    });
+    if link_len <= 0 {
+        return None;
+    }
+    let target = &link_buf[..link_len as usize];
+    if !should_stat_fd_target(target) {
+        return None;
+    }
+
+    let mut st: MaybeUninit<libc::stat> = MaybeUninit::uninit();
+    let ret = retry_eintr(|| {
+        // SAFETY: `fd_dir_fd` is an open directory FD, `name` is NUL-terminated,
+        // and `st` points to writable `libc::stat` storage.
+        unsafe { libc::fstatat(fd_dir_fd, name.as_ptr(), st.as_mut_ptr(), 0) }
+    });
+    if ret != 0 {
+        return None;
+    }
+
+    // SAFETY: `fstatat` succeeded and initialized `st`.
+    let st = unsafe { st.assume_init() };
+    #[allow(clippy::unnecessary_cast)]
+    let rdev = st.st_rdev as libc::dev_t;
+    let major = libc::major(rdev);
+    let minor = libc::minor(rdev);
+    #[allow(clippy::unnecessary_cast)]
+    let mode = st.st_mode as u32;
+    is_drm_device(mode, major).then_some((major, minor))
+}
+
+fn parse_card_enumerator(name: &str) -> Option<usize> {
+    name.strip_prefix("card")?.parse::<usize>().ok()
+}
+
+/// Resolve a non-PCI DRM device `(major, minor)` to the `cardN` enumerator used by
+/// `Gpu::get_gpus()`, so multi-DRM SoCs (e.g. Raspberry Pi `card0=vc4`, `card1=v3d`)
+/// match their GPU page.
+fn resolve_rdev_gpu_identifier(major: u32, minor: u32) -> GpuIdentifier {
+    let drm_dir = format!("/sys/dev/char/{major}:{minor}/device/drm");
+    if let Ok(entries) = std::fs::read_dir(drm_dir) {
+        let mut best: Option<usize> = None;
+        for entry in entries.flatten() {
+            if let Some(name) = entry.file_name().to_str()
+                && let Some(card_num) = parse_card_enumerator(name)
+            {
+                best = Some(best.map_or(card_num, |prev| prev.min(card_num)));
+            }
+        }
+        if let Some(card_num) = best {
+            return GpuIdentifier::Enumerator(card_num);
+        }
+    }
+
+    if major == DRM_CHAR_MAJOR && minor < 64 {
+        GpuIdentifier::Enumerator(minor as usize)
+    } else {
+        GpuIdentifier::default()
+    }
+}
+
+fn resolve_gpu_identifier(
+    pci_slot: Option<PciSlot>,
+    rdev: Option<(u32, u32)>,
+    cache: &mut HashMap<(u32, u32), GpuIdentifier>,
+) -> GpuIdentifier {
+    if let Some(slot) = pci_slot {
+        return GpuIdentifier::PciSlot(slot);
+    }
+    let Some((major, minor)) = rdev else {
+        return GpuIdentifier::default();
+    };
+    *cache
+        .entry((major, minor))
+        .or_insert_with(|| resolve_rdev_gpu_identifier(major, minor))
+}
+
+/// Read `/proc/<pid>/fdinfo/<fd>` into `stack_buf` (falling back to `overflow_buf` only
+/// if the file fills `stack_buf`). Files exceeding `FDINFO_MAX_SIZE` are rejected rather
+/// than parsed truncated.
+fn read_fdinfo_at<'a>(
+    fdinfo_dir_fd: RawFd,
+    name: &CStr,
+    stack_buf: &'a mut [u8; FDINFO_STACK_BUF_SIZE],
+    overflow_buf: &'a mut Vec<u8>,
+) -> Option<&'a str> {
+    let raw_fd = retry_eintr(|| {
+        // SAFETY: `fdinfo_dir_fd` is an open directory FD and `name` is a NUL-terminated C string.
+        unsafe {
+            libc::openat(
+                fdinfo_dir_fd,
+                name.as_ptr(),
+                libc::O_RDONLY | libc::O_CLOEXEC,
+            )
+        }
+    });
+    if raw_fd < 0 {
+        return None;
+    }
+    // SAFETY: `raw_fd` is a newly opened valid file descriptor.
+    let file_fd = unsafe { OwnedFd::from_raw_fd(raw_fd) };
+
+    let mut total = 0usize;
+    while total < stack_buf.len() {
+        let dst = &mut stack_buf[total..];
+        // SAFETY: `file_fd` is open and `dst` is valid writable memory of length `dst.len()`.
+        let n = unsafe { libc::read(file_fd.as_raw_fd(), dst.as_mut_ptr().cast(), dst.len()) };
+        if n > 0 {
+            total += n as usize;
+        } else if n == 0 {
+            return std::str::from_utf8(&stack_buf[..total]).ok();
+        } else if std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+            continue;
+        } else {
+            return None;
+        }
+    }
+
+    overflow_buf.clear();
+    overflow_buf.extend_from_slice(&stack_buf[..total]);
+    let mut eof = false;
+    while overflow_buf.len() < FDINFO_MAX_SIZE {
+        let remaining = FDINFO_MAX_SIZE - overflow_buf.len();
+        let to_read = remaining.min(stack_buf.len());
+        // SAFETY: `file_fd` is open and `stack_buf[..to_read]` is valid writable memory.
+        let n = unsafe { libc::read(file_fd.as_raw_fd(), stack_buf.as_mut_ptr().cast(), to_read) };
+        if n > 0 {
+            overflow_buf.extend_from_slice(&stack_buf[..n as usize]);
+        } else if n == 0 {
+            eof = true;
+            break;
+        } else if std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+            continue;
+        } else {
+            return None;
+        }
+    }
+
+    if !eof {
+        // Probe one more byte to distinguish an exact `FDINFO_MAX_SIZE` file from truncation.
+        let mut probe = [0u8; 1];
+        loop {
+            // SAFETY: `file_fd` is open and `probe` is 1 byte of valid writable memory.
+            let n = unsafe { libc::read(file_fd.as_raw_fd(), probe.as_mut_ptr().cast(), 1) };
+            if n == 0 {
+                break;
+            } else if n < 0 && std::io::Error::last_os_error().raw_os_error() == Some(libc::EINTR) {
+                continue;
             } else {
-                std::fs::read_link(&fd_symlink).ok()
+                return None;
             }
+        }
+    }
+
+    std::str::from_utf8(overflow_buf).ok()
+}
+
+#[inline]
+fn parse_ascii_usize(bytes: &[u8]) -> Option<usize> {
+    if bytes.is_empty() {
+        return None;
+    }
+    let mut value = 0usize;
+    for &b in bytes {
+        if !b.is_ascii_digit() {
+            return None;
+        }
+        value = value.checked_mul(10)?.checked_add(usize::from(b - b'0'))?;
+    }
+    Some(value)
+}
+
+#[inline]
+fn parse_drm_u64(value: &str) -> Option<u64> {
+    value.split_ascii_whitespace().next()?.parse::<u64>().ok()
+}
+
+#[inline]
+fn parse_drm_ns(value: &str) -> Option<u64> {
+    let mut parts = value.split_ascii_whitespace();
+    let num = parts.next()?.parse::<u64>().ok()?;
+    match parts.next() {
+        None | Some("ns") => Some(num),
+        Some(_) => None,
+    }
+}
+
+#[inline]
+fn parse_drm_mem_bytes(value: &str) -> Option<u64> {
+    let mut parts = value.split_ascii_whitespace();
+    let num = parts.next()?.parse::<u64>().ok()?;
+    let multiplier = match parts.next() {
+        None | Some("B") => 1u64,
+        Some("KiB") => 1024,
+        Some("MiB") => 1024 * 1024,
+        Some("GiB") => 1024 * 1024 * 1024,
+        Some("TiB") => 1024 * 1024 * 1024 * 1024,
+        Some(_) => return None,
+    };
+    Some(num.saturating_mul(multiplier))
+}
+
+/// Accumulates memory region stats preferring `drm-resident-*` (actual resident bytes,
+/// matching `igt-gpu-tools` RSS/VRSS), falling back to `drm-memory-*` (amdgpu legacy)
+/// and then `drm-total-*` when `resident` is not emitted.
+#[derive(Default, Clone, Copy)]
+struct MemAccumulator {
+    has_resident: bool,
+    resident: u64,
+    has_legacy: bool,
+    legacy: u64,
+    total: u64,
+}
+
+impl MemAccumulator {
+    fn add_resident(&mut self, bytes: u64) {
+        self.has_resident = true;
+        self.resident = self.resident.saturating_add(bytes);
+    }
+
+    fn add_legacy(&mut self, bytes: u64) {
+        self.has_legacy = true;
+        self.legacy = self.legacy.saturating_add(bytes);
+    }
+
+    fn add_total(&mut self, bytes: u64) {
+        self.total = self.total.saturating_add(bytes);
+    }
+
+    fn resolve(self) -> u64 {
+        if self.has_resident {
+            self.resident
+        } else if self.has_legacy {
+            self.legacy
+        } else {
+            self.total
+        }
+    }
+}
+
+#[derive(Default)]
+struct ParsedDrmFdinfo<'a> {
+    driver: Option<&'a str>,
+    pdev: Option<&'a str>,
+
+    // Engine busy times (ns)
+    engine_gfx_ns: u64,
+    engine_render_ns: u64,
+    engine_compute_ns: u64,
+    engine_enc_ns: u64,
+    engine_dec_ns: u64,
+    engine_video_ns: u64,
+    engine_npu_amdxdna_ns: u64,
+
+    // Engine cycles (Xe)
+    cycles_rcs: u64,
+    total_cycles_rcs: u64,
+    cycles_ccs: u64,
+    total_cycles_ccs: u64,
+    cycles_vcs: u64,
+    total_cycles_vcs: u64,
+
+    // Memory totals (bytes)
+    mem_amdgpu_vram: MemAccumulator,
+    mem_amdgpu_gtt: MemAccumulator,
+    mem_i915_local: MemAccumulator,
+    mem_system: MemAccumulator,
+    mem_xe_vram: MemAccumulator,
+    mem_xe_gtt: MemAccumulator,
+    mem_memory: MemAccumulator,
+}
+
+impl ParsedDrmFdinfo<'_> {
+    fn record_mem_region(&mut self, region: &str, bytes: u64, kind: MemStatKind) {
+        let apply = |acc: &mut MemAccumulator| match kind {
+            MemStatKind::Resident => acc.add_resident(bytes),
+            MemStatKind::Legacy => acc.add_legacy(bytes),
+            MemStatKind::Total => acc.add_total(bytes),
         };
 
-        if is_cached_non_gpu && is_cached_non_npu {
-            if let Some(ref target) = symlink_target {
-                // skip if target doesn't look like a GPU/NPU device
-                let target_str = target.to_string_lossy();
-                if !target_str.contains("/dev/dri/") && !target_str.contains("/dev/accel/") {
-                    trace!(
-                        "fdinfo is known to be not related with NPUs and GPUs (target: {:?}), skipping",
-                        target
-                    );
-                    continue;
+        if region == "memory" {
+            apply(&mut self.mem_memory);
+        } else if region == "gtt" {
+            apply(&mut self.mem_xe_gtt);
+            apply(&mut self.mem_amdgpu_gtt);
+        } else if region.starts_with("vram") {
+            apply(&mut self.mem_xe_vram);
+            if region == "vram" {
+                apply(&mut self.mem_amdgpu_vram);
+            }
+        } else if region.starts_with("local") {
+            apply(&mut self.mem_i915_local);
+        } else if region.starts_with("system") {
+            apply(&mut self.mem_system);
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum MemStatKind {
+    Resident,
+    Legacy,
+    Total,
+}
+
+fn parse_drm_fdinfo(content: &str) -> ParsedDrmFdinfo<'_> {
+    let mut parsed = ParsedDrmFdinfo::default();
+
+    for line in content.lines() {
+        let Some(rest) = line.trim_start().strip_prefix("drm-") else {
+            continue;
+        };
+        let Some((raw_drm_key, raw_value)) = rest.split_once(':') else {
+            continue;
+        };
+        let drm_key = raw_drm_key.trim_end();
+        let value = raw_value.trim();
+
+        match drm_key {
+            "driver" => parsed.driver = Some(value),
+            "pdev" => parsed.pdev = Some(value),
+            _ if drm_key.starts_with("engine-capacity-") => {}
+            _ if drm_key.starts_with("engine-") => {
+                let engine = &drm_key["engine-".len()..];
+                if let Some(ns) = parse_drm_ns(value) {
+                    match engine {
+                        "gfx" => parsed.engine_gfx_ns = ns,
+                        "render" => parsed.engine_render_ns = ns,
+                        "compute" => parsed.engine_compute_ns = ns,
+                        "enc" => parsed.engine_enc_ns = ns,
+                        "dec" => parsed.engine_dec_ns = ns,
+                        "video" => parsed.engine_video_ns = ns,
+                        "npu-amdxdna" => parsed.engine_npu_amdxdna_ns = ns,
+                        _ => {}
+                    }
                 }
-                // target changed to a GPU/NPU device, remove from cache
-                trace!("fdinfo target changed to GPU/NPU device, removing from cache");
-                non_gpu_fdinfos.remove(&(pid, fd_num));
-                non_npu_fdinfos.remove(&(pid, fd_num));
             }
+            _ if drm_key.starts_with("cycles-") => {
+                let engine = &drm_key["cycles-".len()..];
+                if let Some(cycles) = parse_drm_u64(value) {
+                    match engine {
+                        "rcs" => parsed.cycles_rcs = cycles,
+                        "ccs" => parsed.cycles_ccs = cycles,
+                        "vcs" => parsed.cycles_vcs = cycles,
+                        _ => {}
+                    }
+                }
+            }
+            _ if drm_key.starts_with("total-cycles-") => {
+                let engine = &drm_key["total-cycles-".len()..];
+                if let Some(cycles) = parse_drm_u64(value) {
+                    match engine {
+                        "rcs" => parsed.total_cycles_rcs = cycles,
+                        "ccs" => parsed.total_cycles_ccs = cycles,
+                        "vcs" => parsed.total_cycles_vcs = cycles,
+                        _ => {}
+                    }
+                }
+            }
+            _ if drm_key.starts_with("resident-") => {
+                let region = &drm_key["resident-".len()..];
+                if let Some(bytes) = parse_drm_mem_bytes(value) {
+                    parsed.record_mem_region(region, bytes, MemStatKind::Resident);
+                }
+            }
+            _ if drm_key.starts_with("total-") => {
+                let region = &drm_key["total-".len()..];
+                if let Some(bytes) = parse_drm_mem_bytes(value) {
+                    parsed.record_mem_region(region, bytes, MemStatKind::Total);
+                }
+            }
+            _ if drm_key.starts_with("memory-") => {
+                let region = &drm_key["memory-".len()..];
+                if matches!(region, "gtt" | "vram")
+                    && let Some(bytes) = parse_drm_mem_bytes(value)
+                {
+                    parsed.record_mem_region(region, bytes, MemStatKind::Legacy);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    parsed
+}
+
+fn record_parsed_fdinfo(
+    pid: libc::pid_t,
+    fd_num: usize,
+    rdev: Option<(u32, u32)>,
+    content: &str,
+    rdev_gpu_cache: &mut HashMap<(u32, u32), GpuIdentifier>,
+    stats: &mut DrmUsageStats,
+) {
+    let parsed = parse_drm_fdinfo(content);
+    let Some(driver) = parsed.driver else {
+        return;
+    };
+
+    let pci_slot = parsed.pdev.and_then(|field| PciSlot::from_str(field).ok());
+
+    let gpu_stats = match driver {
+        "amdgpu" => Some(GpuUsageStats::AmdgpuStats {
+            gfx_ns: parsed
+                .engine_gfx_ns
+                .saturating_add(parsed.engine_compute_ns),
+            enc_ns: parsed.engine_enc_ns,
+            dec_ns: parsed.engine_dec_ns,
+            mem_bytes: parsed
+                .mem_amdgpu_vram
+                .resolve()
+                .saturating_add(parsed.mem_amdgpu_gtt.resolve()),
+        }),
+        "i915" => Some(GpuUsageStats::I915Stats {
+            gfx_ns: parsed
+                .engine_render_ns
+                .saturating_add(parsed.engine_compute_ns),
+            video_ns: parsed.engine_video_ns,
+            mem_bytes: parsed
+                .mem_i915_local
+                .resolve()
+                .saturating_add(parsed.mem_system.resolve()),
+        }),
+        "v3d" => Some(GpuUsageStats::V3dStats {
+            gfx_ns: parsed.engine_render_ns,
+            mem_bytes: parsed.mem_memory.resolve(),
+        }),
+        "xe" => Some(GpuUsageStats::XeStats {
+            gfx_cycles: parsed.cycles_rcs,
+            gfx_total_cycles: parsed.total_cycles_rcs,
+            compute_cycles: parsed.cycles_ccs,
+            compute_total_cycles: parsed.total_cycles_ccs,
+            video_cycles: parsed.cycles_vcs,
+            video_total_cycles: parsed.total_cycles_vcs,
+            mem_bytes: parsed
+                .mem_xe_vram
+                .resolve()
+                .saturating_add(parsed.mem_xe_gtt.resolve())
+                .saturating_add(parsed.mem_system.resolve()),
+        }),
+        "amdxdna_accel_driver" => {
+            let npu_slot = pci_slot.unwrap_or_default();
+            let npu_stats = NpuUsageStats::AmdxdnaStats {
+                usage_ns: parsed.engine_npu_amdxdna_ns,
+                mem_bytes: parsed.mem_memory.resolve(),
+            };
+            trace!("Successfully got NPU statistics from fdinfo {pid}/{fd_num}");
+            stats
+                .npu
+                .entry(npu_slot)
+                .and_modify(|existing| *existing = existing.greater(&npu_stats))
+                .or_insert(npu_stats);
+            None
+        }
+        _ => None,
+    };
+
+    if let Some(driver_stats) = gpu_stats {
+        let gpu_id = resolve_gpu_identifier(pci_slot, rdev, rdev_gpu_cache);
+        trace!("Successfully got GPU statistics from fdinfo {pid}/{fd_num}");
+        stats
+            .gpu
+            .entry(gpu_id)
+            .and_modify(|existing| *existing = existing.greater(&driver_stats))
+            .or_insert(driver_stats);
+    }
+}
+
+/// Format `/proc/<pid>/<subdir>\0` directly on the stack to avoid heap allocation per process.
+fn format_proc_subdir<'a>(
+    pid: libc::pid_t,
+    subdir: &[u8],
+    buf: &'a mut [u8; 40],
+) -> Option<&'a CStr> {
+    if pid <= 0 {
+        return None;
+    }
+
+    let prefix = b"/proc/";
+    let mut pos = prefix.len();
+    buf[..pos].copy_from_slice(prefix);
+
+    let mut digits = [0u8; 20];
+    let mut digit_count = 0usize;
+    let mut n = pid as u64;
+    while n > 0 {
+        digits[digit_count] = b'0' + (n % 10) as u8;
+        n /= 10;
+        digit_count += 1;
+    }
+    for i in (0..digit_count).rev() {
+        buf[pos] = digits[i];
+        pos += 1;
+    }
+
+    buf[pos] = b'/';
+    pos += 1;
+    if pos + subdir.len() + 1 > buf.len() {
+        return None;
+    }
+    buf[pos..pos + subdir.len()].copy_from_slice(subdir);
+    pos += subdir.len();
+    buf[pos] = 0;
+
+    CStr::from_bytes_with_nul(&buf[..=pos]).ok()
+}
+
+#[must_use]
+pub fn collect_drm_usage_stats(pid: libc::pid_t, scratch: &mut FdinfoScratch) -> DrmUsageStats {
+    let mut fd_path_buf = [0u8; 40];
+    let Some(fd_path) = format_proc_subdir(pid, b"fd", &mut fd_path_buf) else {
+        return DrmUsageStats::default();
+    };
+    let Some(fd_dir_fd) = open_dir_cstr(fd_path) else {
+        return DrmUsageStats::default();
+    };
+
+    collect_drm_usage_stats_from_fd_dir(
+        pid,
+        fd_dir_fd,
+        scratch,
+        || {
+            let mut fdinfo_path_buf = [0u8; 40];
+            let fdinfo_path = format_proc_subdir(pid, b"fdinfo", &mut fdinfo_path_buf)?;
+            open_dir_cstr(fdinfo_path)
+        },
+        classify_drm_fd,
+    )
+}
+
+fn collect_drm_usage_stats_from_fd_dir(
+    pid: libc::pid_t,
+    fd_dir_fd: OwnedFd,
+    scratch: &mut FdinfoScratch,
+    mut open_fdinfo_dir: impl FnMut() -> Option<OwnedFd>,
+    mut classify_fd: impl FnMut(RawFd, &CStr, &mut [u8; LINK_BUF_SIZE]) -> Option<(u32, u32)>,
+) -> DrmUsageStats {
+    let fd_dir_raw = fd_dir_fd.as_raw_fd();
+    let mut fdinfo_dir: Option<OwnedFd> = None;
+    let mut stats = DrmUsageStats::default();
+
+    let FdinfoScratch {
+        dirent_buf,
+        link_buf,
+        stack_buf,
+        overflow_buf,
+        rdev_gpu_cache,
+    } = scratch;
+
+    for_each_dir_entry(fd_dir_raw, dirent_buf, |name| {
+        let name_bytes = name.to_bytes();
+        if !name_bytes.first().is_some_and(u8::is_ascii_digit) {
+            return ControlFlow::Continue(());
         }
 
-        if let Some(ref target) = symlink_target {
-            if let Some(&first_fd) = seen_targets.get(target) {
-                trace!(
-                    "fdinfo {} points to same target as fd {} (target: {:?}), skipping",
-                    fd_num, first_fd, target
-                );
-                continue;
-            }
-            seen_targets.insert(target.clone(), fd_num);
-            symlink_cache.insert((pid, fd_num), target.clone());
-        }
-
-        trace!("fdinfo passed all checks, reading and parsing…");
-
-        let content = match read_parsed::<String>(fdinfo_path) {
-            Ok(content) => content,
-            Err(_) => {
-                trace!("couldn't read fdinfo, skipping…");
-                non_gpu_fdinfos.insert((pid, fd_num));
-                non_npu_fdinfos.insert((pid, fd_num));
-                continue;
-            }
+        let Some(rdev) = classify_fd(fd_dir_raw, name, link_buf) else {
+            return ControlFlow::Continue(());
         };
 
-        return_vec.push(Fdinfo {
-            pid,
-            fdinfo_num: fd_num,
-            content: parse_fdinfo(content),
+        let fdinfo_raw = if let Some(ref dir) = fdinfo_dir {
+            dir.as_raw_fd()
+        } else {
+            let Some(dir) = open_fdinfo_dir() else {
+                return ControlFlow::Break(());
+            };
+            let raw = dir.as_raw_fd();
+            fdinfo_dir = Some(dir);
+            raw
+        };
+
+        let Some(fd_num) = parse_ascii_usize(name_bytes) else {
+            return ControlFlow::Continue(());
+        };
+
+        let Some(content) = read_fdinfo_at(fdinfo_raw, name, stack_buf, overflow_buf) else {
+            trace!("couldn't read fdinfo for {pid}/{fd_num}, skipping…");
+            return ControlFlow::Continue(());
+        };
+
+        record_parsed_fdinfo(pid, fd_num, Some(rdev), content, rdev_gpu_cache, &mut stats);
+        ControlFlow::Continue(())
+    });
+
+    stats
+}
+
+#[cfg(test)]
+fn collect_drm_usage_stats_from_path(
+    pid: libc::pid_t,
+    proc_dir: &std::path::Path,
+    classify_fd: impl FnMut(RawFd, &CStr, &mut [u8; LINK_BUF_SIZE]) -> Option<(u32, u32)>,
+) -> DrmUsageStats {
+    use std::ffi::CString;
+    use std::os::unix::ffi::OsStrExt;
+
+    let Ok(c_path) = CString::new(proc_dir.as_os_str().as_bytes()) else {
+        return DrmUsageStats::default();
+    };
+    let Some(pid_dir) = open_dir_cstr(&c_path) else {
+        return DrmUsageStats::default();
+    };
+    let Some(fd_dir_fd) = open_dir_at(pid_dir.as_raw_fd(), c"fd") else {
+        return DrmUsageStats::default();
+    };
+    let mut scratch = FdinfoScratch::default();
+    collect_drm_usage_stats_from_fd_dir(
+        pid,
+        fd_dir_fd,
+        &mut scratch,
+        || open_dir_at(pid_dir.as_raw_fd(), c"fdinfo"),
+        classify_fd,
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+    use std::path::PathBuf;
+
+    fn record_test(pid: libc::pid_t, fd_num: usize, content: &str, stats: &mut DrmUsageStats) {
+        let mut cache = HashMap::new();
+        record_parsed_fdinfo(pid, fd_num, None, content, &mut cache, stats);
+    }
+
+    #[test]
+    fn drm_and_accel_devices_are_classified_by_mode_and_major() {
+        assert!(is_drm_device(0o20_666, DRM_CHAR_MAJOR));
+        assert!(is_drm_device(0o20_666, ACCEL_CHAR_MAJOR));
+        assert!(!is_drm_device(0o20_666, 1));
+        assert!(!is_drm_device(0o100_644, DRM_CHAR_MAJOR));
+    }
+
+    #[test]
+    fn fd_target_prefilter_skips_non_dev_and_common_non_drm_nodes() {
+        assert!(should_stat_fd_target(b"/dev/dri/renderD128"));
+        assert!(should_stat_fd_target(b"/dev/dri/card0"));
+        assert!(should_stat_fd_target(b"/dev/renderD128"));
+        assert!(should_stat_fd_target(b"/dev/accel/accel0"));
+        assert!(should_stat_fd_target(b"/dev/dri/renderD128 (deleted)"));
+
+        assert!(!should_stat_fd_target(b"socket:[12345]"));
+        assert!(!should_stat_fd_target(b"pipe:[12345]"));
+        assert!(!should_stat_fd_target(b"anon_inode:[eventfd]"));
+        assert!(!should_stat_fd_target(b"/run/user/1000/gvfs/sftp:host=x/a"));
+        assert!(!should_stat_fd_target(b"/mnt/9p/project/dev/file.rs"));
+        assert!(!should_stat_fd_target(b"/dev/null"));
+        assert!(!should_stat_fd_target(b"/dev/shm/wayland-0"));
+        assert!(!should_stat_fd_target(b"/dev/pts/3"));
+    }
+
+    #[test]
+    fn format_proc_subdir_rejects_interior_nul() {
+        let mut buf = [0u8; 40];
+        assert!(format_proc_subdir(123, b"fd\0evil", &mut buf).is_none());
+        assert_eq!(
+            format_proc_subdir(123, b"fd", &mut buf).unwrap(),
+            c"/proc/123/fd"
+        );
+    }
+
+    #[test]
+    fn parse_card_enumerator_extracts_card_index() {
+        assert_eq!(parse_card_enumerator("card0"), Some(0));
+        assert_eq!(parse_card_enumerator("card1"), Some(1));
+        assert_eq!(parse_card_enumerator("card12"), Some(12));
+        assert_eq!(parse_card_enumerator("renderD128"), None);
+        assert_eq!(parse_card_enumerator("card0-HDMI-A-1"), None);
+    }
+
+    #[test]
+    fn parses_memory_units_and_xe_gtt_vram() {
+        let content = "\
+drm-driver:\txe
+drm-client-id:\t42
+drm-pdev:\t0000:00:02.0
+drm-cycles-rcs:\t100
+drm-total-cycles-rcs:\t1000
+drm-total-system:\t512 MiB
+drm-total-gtt:\t10 KiB
+drm-total-vram0:\t2 MiB
+drm-total-vram1:\t1 GiB
+";
+        let mut stats = DrmUsageStats::default();
+        record_test(1000, 5, content, &mut stats);
+
+        let GpuUsageStats::XeStats {
+            gfx_cycles,
+            gfx_total_cycles,
+            mem_bytes,
+            ..
+        } = *stats.gpu.values().next().unwrap()
+        else {
+            panic!();
+        };
+
+        assert_eq!(gfx_cycles, 100);
+        assert_eq!(gfx_total_cycles, 1000);
+        assert_eq!(
+            mem_bytes,
+            512 * 1024 * 1024 + 10 * 1024 + 2 * 1024 * 1024 + 1024 * 1024 * 1024
+        );
+
+        let integrated = "\
+drm-driver:\txe
+drm-client-id:\t43
+drm-pdev:\t0000:00:02.0
+drm-cycles-rcs:\t10
+drm-total-cycles-rcs:\t100
+drm-total-system:\t256 MiB
+drm-resident-system:\t64 MiB
+drm-total-gtt:\t32 MiB
+drm-resident-gtt:\t16 MiB
+";
+        let mut integrated_stats = DrmUsageStats::default();
+        record_test(1000, 6, integrated, &mut integrated_stats);
+        let GpuUsageStats::XeStats { mem_bytes, .. } =
+            *integrated_stats.gpu.values().next().unwrap()
+        else {
+            panic!();
+        };
+        assert_eq!(mem_bytes, (64 + 16) * 1024 * 1024);
+    }
+
+    #[test]
+    fn parses_amdgpu_prefers_resident_and_avoids_double_counting_legacy_and_total() {
+        let resident = "\
+drm-driver:\tamdgpu
+drm-client-id:\t1
+drm-pdev:\t0000:03:00.0
+drm-engine-gfx:\t100 ns
+drm-memory-vram:\t128 MiB
+drm-memory-gtt:\t32 MiB
+drm-total-vram:\t128 MiB
+drm-total-gtt:\t32 MiB
+drm-resident-vram:\t64 MiB
+drm-resident-gtt:\t16 MiB
+";
+        let mut stats = DrmUsageStats::default();
+        record_test(1000, 4, resident, &mut stats);
+        assert_eq!(
+            stats.gpu.values().next().unwrap().mem(),
+            Some(80 * 1024 * 1024)
+        );
+
+        let legacy = "\
+drm-driver:\tamdgpu
+drm-client-id:\t2
+drm-pdev:\t0000:03:00.0
+drm-engine-gfx:\t100 ns
+drm-memory-vram:\t64 MiB
+drm-memory-gtt:\t16 MiB
+drm-total-vram:\t64 MiB
+drm-total-gtt:\t16 MiB
+";
+        let mut stats = DrmUsageStats::default();
+        record_test(1000, 4, legacy, &mut stats);
+        assert_eq!(
+            stats.gpu.values().next().unwrap().mem(),
+            Some(80 * 1024 * 1024)
+        );
+
+        let modern = "\
+drm-driver:\tamdgpu
+drm-client-id:\t3
+drm-pdev:\t0000:03:00.0
+drm-engine-gfx:\t100 ns
+drm-total-vram:\t1 GiB
+drm-total-gtt:\t256 MiB
+";
+        let mut stats = DrmUsageStats::default();
+        record_test(1000, 4, modern, &mut stats);
+        assert_eq!(
+            stats.gpu.values().next().unwrap().mem(),
+            Some(1024 * 1024 * 1024 + 256 * 1024 * 1024)
+        );
+    }
+
+    struct ProcFixture(PathBuf);
+    impl ProcFixture {
+        fn new() -> Self {
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            let path = std::env::temp_dir().join(format!(
+                "resources-fdinfo-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            std::fs::create_dir(&path).unwrap();
+            std::fs::create_dir(path.join("fdinfo")).unwrap();
+            std::fs::create_dir(path.join("fd")).unwrap();
+            Self(path)
+        }
+    }
+    impl Drop for ProcFixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn skips_broken_links_and_handles_large_and_oversized_fdinfo() {
+        let fixture = ProcFixture::new();
+        let padding = "ignored-key:\t".to_owned() + &"x".repeat(5000) + "\n";
+        let large_xe = format!(
+            "{padding}drm-driver:\txe\ndrm-client-id:\t99\ndrm-pdev:\t0000:00:02.0\n\
+             drm-cycles-rcs:\t500\ndrm-total-cycles-rcs:\t1000\n"
+        );
+        std::fs::write(fixture.0.join("fdinfo/10"), large_xe).unwrap();
+        symlink(
+            "/dev/dri/resources-test-missing-render-node",
+            fixture.0.join("fd/10"),
+        )
+        .unwrap();
+
+        let oversized = format!(
+            "drm-driver:\txe\ndrm-client-id:\t100\ndrm-pdev:\t0000:01:00.0\npadding:\t{}\n",
+            "x".repeat(FDINFO_MAX_SIZE)
+        );
+        std::fs::write(fixture.0.join("fdinfo/12"), oversized).unwrap();
+        symlink("/dev/null", fixture.0.join("fd/12")).unwrap();
+
+        let npu = "\
+drm-driver:\tamdxdna_accel_driver
+drm-client-id:\t5
+drm-pdev:\t0000:c4:00.1
+drm-engine-npu-amdxdna:\t250000 ns
+drm-total-memory:\t32 MiB
+";
+        std::fs::write(fixture.0.join("fdinfo/11"), npu).unwrap();
+        symlink("/dev/null", fixture.0.join("fd/11")).unwrap();
+
+        // Production classifier must skip broken/non-DRM symlinks without reading fdinfo.
+        assert!(
+            collect_drm_usage_stats_from_path(1234, &fixture.0, classify_drm_fd)
+                .gpu
+                .is_empty()
+        );
+
+        let stats = collect_drm_usage_stats_from_path(1234, &fixture.0, |_, _, _| {
+            Some((DRM_CHAR_MAJOR, 0))
         });
+        assert_eq!(stats.gpu.len(), 1);
+        assert_eq!(stats.npu.len(), 1);
+        let NpuUsageStats::AmdxdnaStats {
+            usage_ns,
+            mem_bytes,
+        } = *stats.npu.values().next().unwrap();
+        assert_eq!(usage_ns, 250_000);
+        assert_eq!(mem_bytes, 32 * 1024 * 1024);
     }
-
-    Ok(return_vec)
-}
-
-fn parse_drm_fields<T: FromStr + Sum, S: AsRef<str>>(
-    fdinfo: &Fdinfo,
-    field_names: &[S],
-    regex: &Regex,
-) -> T {
-    field_names
-        .iter()
-        .filter_map(|name| {
-            fdinfo.content.get(name.as_ref()).and_then(|value| {
-                regex
-                    .captures(value)
-                    .and_then(|captures| captures.get(1))
-                    .and_then(|capture| capture.as_str().parse::<T>().ok())
-            })
-        })
-        .sum()
-}
-
-fn drm_field<T: FromStr + Sum + Default>(
-    driver: &str,
-    fields: &Lazy<HashMap<&str, Vec<&str>>>,
-    fdinfo: &Fdinfo,
-    regex: &Regex,
-) -> T {
-    fields
-        .get(driver)
-        .map(|names| parse_drm_fields(fdinfo, names, regex))
-        .unwrap_or_default()
-}
-
-fn drm_mem_bytes(driver: &str, fdinfo: &Fdinfo) -> u64 {
-    MEM_DRM_FIELDS
-        .get(driver)
-        .map(|names| parse_drm_fields::<u64, _>(fdinfo, names, &RE_DRM_KIB).saturating_mul(1024))
-        .unwrap_or_default()
-}
-
-fn extract_gpu_usage_from_fdinfo(fdinfo: &Fdinfo) -> Result<(GpuIdentifier, GpuUsageStats)> {
-    let Some(driver) = fdinfo.content.get(DRM_DRIVER) else {
-        bail!("unable to find gpu information in this fdinfo");
-    };
-
-    let gpu_identifier = fdinfo
-        .content
-        .get(DRM_PDEV)
-        .and_then(|field| PciSlot::from_str(field).ok())
-        .map(GpuIdentifier::PciSlot)
-        .unwrap_or_default();
-
-    let stats = match driver.as_str() {
-        "amdgpu" => GpuUsageStats::AmdgpuStats {
-            gfx_ns: drm_field(driver, &GFX_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            enc_ns: drm_field(driver, &ENC_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            dec_ns: drm_field(driver, &DEC_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            mem_bytes: drm_mem_bytes(driver, fdinfo),
-        },
-        "i915" => GpuUsageStats::I915Stats {
-            gfx_ns: drm_field(driver, &GFX_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            video_ns: drm_field(driver, &ENC_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            mem_bytes: drm_mem_bytes(driver, fdinfo),
-        },
-        "v3d" => GpuUsageStats::V3dStats {
-            gfx_ns: drm_field(driver, &GFX_NS_DRM_FIELDS, fdinfo, &RE_DRM_TIME),
-            mem_bytes: drm_mem_bytes(driver, fdinfo),
-        },
-        "xe" => GpuUsageStats::XeStats {
-            gfx_cycles: drm_field(driver, &GFX_CYCLES_DRM_FIELDS, fdinfo, &RE_DRM_UNITS),
-            gfx_total_cycles: drm_field(
-                driver,
-                &GFX_TOTAL_CYCLES_DRM_FIELDS,
-                fdinfo,
-                &RE_DRM_UNITS,
-            ),
-            compute_cycles: drm_field(driver, &COMPUTE_CYCLES_DRM_FIELDS, fdinfo, &RE_DRM_UNITS),
-            compute_total_cycles: drm_field(
-                driver,
-                &COMPUTE_TOTAL_CYCLES_DRM_FIELDS,
-                fdinfo,
-                &RE_DRM_UNITS,
-            ),
-            video_cycles: drm_field(driver, &ENC_CYCLES_DRM_FIELDS, fdinfo, &RE_DRM_UNITS),
-            video_total_cycles: drm_field(
-                driver,
-                &ENC_TOTAL_CYCLES_DRM_FIELDS,
-                fdinfo,
-                &RE_DRM_UNITS,
-            ),
-            mem_bytes: drm_mem_bytes(driver, fdinfo),
-        },
-        _ => bail!("unable to read stats from driver"),
-    };
-
-    Ok((gpu_identifier, stats))
-}
-
-fn extract_npu_usage_from_fdinfo(fdinfo: &Fdinfo) -> Result<(PciSlot, NpuUsageStats)> {
-    let Some(driver) = fdinfo.content.get(DRM_DRIVER) else {
-        bail!("unable to find gpu information in this fdinfo");
-    };
-
-    let gpu_identifier = fdinfo
-        .content
-        .get(DRM_PDEV)
-        .and_then(|field| PciSlot::from_str(field).ok())
-        .unwrap_or_default();
-
-    let stats = match driver.as_str() {
-        "amdxdna_accel_driver" => NpuUsageStats::AmdxdnaStats {
-            usage_ns: drm_field(driver, &NPU_NS_FIELDS, fdinfo, &RE_DRM_TIME),
-            mem_bytes: drm_mem_bytes(driver, fdinfo),
-        },
-        _ => bail!("unable to read stats from driver"),
-    };
-
-    Ok((gpu_identifier, stats))
-}
-
-#[must_use]
-pub fn other_gpu_usage_stats(
-    fdinfos: &[Fdinfo],
-    non_gpu_fdinfos: &mut HashSet<FdKey>,
-) -> std::collections::BTreeMap<GpuIdentifier, GpuUsageStats> {
-    let mut return_map = std::collections::BTreeMap::new();
-
-    for fdinfo in fdinfos {
-        if let Ok((identifier, stats)) = extract_gpu_usage_from_fdinfo(fdinfo) {
-            trace!(
-                "Successfully got GPU statistics from fdinfo {}/{}",
-                fdinfo.pid, fdinfo.fdinfo_num
-            );
-            return_map
-                .entry(identifier)
-                .and_modify(|existing_value: &mut GpuUsageStats| {
-                    *existing_value = existing_value.greater(&stats);
-                })
-                .or_insert(stats);
-        } else {
-            trace!(
-                "fdinfo {}/{} is not GPU-related, will be skipped in the future",
-                fdinfo.pid, fdinfo.fdinfo_num
-            );
-            non_gpu_fdinfos.insert((fdinfo.pid, fdinfo.fdinfo_num));
-        }
-    }
-
-    return_map
-}
-
-#[must_use]
-pub fn npu_usage_stats(
-    fdinfos: &[Fdinfo],
-    non_npu_fdinfos: &mut HashSet<FdKey>,
-) -> std::collections::BTreeMap<PciSlot, NpuUsageStats> {
-    let mut return_map = std::collections::BTreeMap::new();
-
-    for fdinfo in fdinfos {
-        if let Ok((identifier, stats)) = extract_npu_usage_from_fdinfo(fdinfo) {
-            trace!(
-                "Successfully got NPU statistics from fdinfo {}/{}",
-                fdinfo.pid, fdinfo.fdinfo_num
-            );
-            return_map
-                .entry(identifier)
-                .and_modify(|existing_value: &mut NpuUsageStats| {
-                    *existing_value = existing_value.greater(&stats);
-                })
-                .or_insert(stats);
-        } else {
-            trace!(
-                "fdinfo {}/{} is not NPU-related, will be skipped in the future",
-                fdinfo.pid, fdinfo.fdinfo_num
-            );
-            non_npu_fdinfos.insert((fdinfo.pid, fdinfo.fdinfo_num));
-        }
-    }
-
-    return_map
 }
