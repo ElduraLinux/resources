@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     path::{Path, PathBuf},
     sync::LazyLock,
     time::Instant,
@@ -17,7 +17,9 @@ use lazy_regex::{Lazy, Regex, lazy_regex};
 use log::{debug, info, trace};
 use process_data::{
     Containerization, ProcessData,
-    gpu_usage::{GpuIdentifier, GpuUsageStats},
+    gpu_usage::{
+        GpuClientSnapshots, GpuFractions, GpuIdentifier, GpuUsageAccumulator, GpuUsageSummary,
+    },
     pci_slot::PciSlot,
 };
 
@@ -187,6 +189,8 @@ pub struct AppsContext {
     apps: HashMap<Option<String>, App>,
     processes: HashMap<i32, Process>,
     gpus_with_combined_media_engine: Vec<GpuIdentifier>,
+    gpu_client_snapshots: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+    gpu_client_snapshots_last: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
     deferred: HashMap<i32, DeferredAppFuture>,
 }
 
@@ -568,23 +572,37 @@ impl App {
     }
 
     #[must_use]
+    pub fn gpu_usage_summary(&self, apps: &AppsContext) -> GpuUsageSummary {
+        let mut usage = GpuUsageAccumulator::default();
+        for process in self.processes_iter(apps) {
+            apps.accumulate_process_gpu_usage(process, &mut usage);
+        }
+        usage.summary()
+    }
+
+    #[must_use]
+    pub fn gpu_fractions(&self, apps: &AppsContext) -> GpuFractions {
+        self.gpu_usage_summary(apps).fractions
+    }
+
+    #[must_use]
     pub fn gpu_usage(&self, apps: &AppsContext) -> f32 {
-        self.processes_iter(apps).map(Process::gpu_usage).sum()
+        self.gpu_fractions(apps).gfx
     }
 
     #[must_use]
     pub fn enc_usage(&self, apps: &AppsContext) -> f32 {
-        self.processes_iter(apps).map(Process::enc_usage).sum()
+        self.gpu_fractions(apps).enc
     }
 
     #[must_use]
     pub fn dec_usage(&self, apps: &AppsContext) -> f32 {
-        self.processes_iter(apps).map(Process::dec_usage).sum()
+        self.gpu_fractions(apps).dec
     }
 
     #[must_use]
     pub fn gpu_mem_usage(&self, apps: &AppsContext) -> u64 {
-        self.processes_iter(apps).map(Process::gpu_mem_usage).sum()
+        self.gpu_usage_summary(apps).mem_bytes
     }
 
     #[must_use]
@@ -634,98 +652,54 @@ impl AppsContext {
             apps,
             processes: HashMap::new(),
             gpus_with_combined_media_engine,
+            gpu_client_snapshots: BTreeMap::new(),
+            gpu_client_snapshots_last: BTreeMap::new(),
             deferred: HashMap::new(),
         }
     }
 
+    pub(crate) fn accumulate_process_gpu_usage(
+        &self,
+        process: &Process,
+        usage: &mut GpuUsageAccumulator,
+    ) {
+        for (gpu, snapshots) in &process.data.gpu_usage_stats {
+            let Some(current_gpu) = self.gpu_client_snapshots.get(gpu) else {
+                continue;
+            };
+            let previous_gpu = self.gpu_client_snapshots_last.get(gpu);
+            for client_id in snapshots.clients.keys() {
+                if let Some(new) = current_gpu.clients.get(client_id) {
+                    let old = previous_gpu.and_then(|gpu_old| gpu_old.clients.get(client_id));
+                    usage.add_client(*gpu, *client_id, new, old);
+                }
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn gpu_fractions(&self, gpu_identifier: GpuIdentifier) -> GpuFractions {
+        let Some(new) = self.gpu_client_snapshots.get(&gpu_identifier) else {
+            return GpuFractions::default();
+        };
+        let empty = GpuClientSnapshots::default();
+        let old = self
+            .gpu_client_snapshots_last
+            .get(&gpu_identifier)
+            .unwrap_or(&empty);
+        new.fractions(old).clamped()
+    }
+
     pub fn gpu_fraction(&self, gpu_identifier: GpuIdentifier) -> f32 {
-        self.processes_iter()
-            .map(|process| {
-                (
-                    &process.data.gpu_usage_stats,
-                    &process.gpu_usage_stats_last,
-                    process.data.timestamp,
-                    process.timestamp_last,
-                )
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                (
-                    new.get(&gpu_identifier),
-                    old.get(&gpu_identifier),
-                    timestamp,
-                    timestamp_last,
-                )
-            })
-            .filter_map(|(new, old, timestamp, timestamp_last)| match (new, old) {
-                (Some(new), Some(old)) => Some((new, old, timestamp, timestamp_last)),
-                _ => None,
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                let time_delta = timestamp.saturating_sub(timestamp_last);
-                new.gfx_fraction(old, time_delta).unwrap_or_default()
-            })
-            .sum::<f32>()
-            .clamp(0.0, 1.0)
+        self.gpu_fractions(gpu_identifier).gfx
     }
 
     pub fn encoder_fraction(&self, gpu_identifier: GpuIdentifier) -> f32 {
-        self.processes_iter()
-            .map(|process| {
-                (
-                    &process.data.gpu_usage_stats,
-                    &process.gpu_usage_stats_last,
-                    process.data.timestamp,
-                    process.timestamp_last,
-                )
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                (
-                    new.get(&gpu_identifier),
-                    old.get(&gpu_identifier),
-                    timestamp,
-                    timestamp_last,
-                )
-            })
-            .filter_map(|(new, old, timestamp, timestamp_last)| match (new, old) {
-                (Some(new), Some(old)) => Some((new, old, timestamp, timestamp_last)),
-                _ => None,
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                let time_delta = timestamp.saturating_sub(timestamp_last);
-                new.enc_fraction(old, time_delta).unwrap_or_default()
-            })
-            .sum::<f32>()
-            .clamp(0.0, 1.0)
+        self.gpu_fractions(gpu_identifier).enc
     }
 
     pub fn decoder_fraction(&self, gpu_identifier: GpuIdentifier) -> f32 {
-        self.processes_iter()
-            .map(|process| {
-                (
-                    &process.data.gpu_usage_stats,
-                    &process.gpu_usage_stats_last,
-                    process.data.timestamp,
-                    process.timestamp_last,
-                )
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                (
-                    new.get(&gpu_identifier),
-                    old.get(&gpu_identifier),
-                    timestamp,
-                    timestamp_last,
-                )
-            })
-            .filter_map(|(new, old, timestamp, timestamp_last)| match (new, old) {
-                (Some(new), Some(old)) => Some((new, old, timestamp, timestamp_last)),
-                _ => None,
-            })
-            .map(|(new, old, timestamp, timestamp_last)| {
-                let time_delta = timestamp.saturating_sub(timestamp_last);
-                new.dec_fraction(old, time_delta).unwrap_or_default()
-            })
-            .sum::<f32>()
-            .clamp(0.0, 1.0)
+        self.gpu_fractions(gpu_identifier).dec
     }
 
     pub fn npu_fraction(&self, pci_slot: PciSlot) -> f32 {
@@ -771,15 +745,9 @@ impl AppsContext {
     }
 
     pub fn vram_usage(&self, gpu_identifier: GpuIdentifier) -> u64 {
-        self.processes_iter()
-            .filter_map(|process| {
-                process
-                    .data
-                    .gpu_usage_stats
-                    .get(&gpu_identifier)
-                    .and_then(process_data::gpu_usage::GpuUsageStats::mem)
-            })
-            .sum()
+        self.gpu_client_snapshots
+            .get(&gpu_identifier)
+            .map_or(0, GpuClientSnapshots::vram_usage)
     }
 
     fn app_associated_with_process(&self, process: &Process) -> AppAssociation {
@@ -969,7 +937,7 @@ impl AppsContext {
     /// Refreshes the statistics about the running applications and processes.
     /// For new processes whose association is deferred (awaiting an async query),
     /// the result is picked up on the next call once the future resolves.
-    pub fn refresh(&mut self, new_process_data: Vec<ProcessData>) {
+    pub fn refresh(&mut self, mut new_process_data: Vec<ProcessData>) {
         trace!("Refreshing AppsContext…");
         let start = Instant::now();
 
@@ -997,26 +965,43 @@ impl AppsContext {
         }
 
         let mut updated_processes = HashSet::new();
+        let previous_client_snapshots = std::mem::take(&mut self.gpu_client_snapshots);
+        let mut current_client_snapshots: BTreeMap<GpuIdentifier, GpuClientSnapshots> =
+            BTreeMap::new();
 
-        for mut process_data in new_process_data {
-            trace!("Refreshing process {}…", process_data.pid);
-            updated_processes.insert(process_data.pid);
-
+        for process_data in &mut new_process_data {
             // this is awkward: since AppsContext is the only object around that knows what GPUs have combined media
-            // engines, it is here where we have to manipulate the GpuUsageStats objects with PciSlots of those GPUs
+            // engines, it is here where we have to manipulate the GpuClientSnapshots objects with PciSlots of those GPUs
             // whose media engine is combined (i.e. no discrimination between enc and dec stats)
             process_data
                 .gpu_usage_stats
                 .iter_mut()
                 .filter(|(pci_slot, _)| self.gpus_with_combined_media_engine.contains(pci_slot))
                 .for_each(|(pci_slot, stats)| {
-                    trace!("Manually adjusting GPU stats of {} for {pci_slot} due to combined media engine", process_data.pid);
-
-                    if let GpuUsageStats::AmdgpuStats { gfx_ns: _, enc_ns, dec_ns, mem_bytes: _ } = stats {
-                        *enc_ns = u64::max(*enc_ns, *dec_ns);
-                        *dec_ns = u64::max(*enc_ns, *dec_ns);
-                    }
+                    trace!(
+                        "Manually adjusting GPU stats of {} for {pci_slot} due to combined media engine",
+                        process_data.pid
+                    );
+                    stats.combine_media_engines();
                 });
+
+            for (gpu, stats) in &process_data.gpu_usage_stats {
+                let gpu_entry = current_client_snapshots.entry(*gpu).or_default();
+                for (&client_id, &sample) in &stats.clients {
+                    gpu_entry.merge_observation(client_id, sample);
+                }
+            }
+        }
+
+        for (gpu, current) in &mut current_client_snapshots {
+            if let Some(previous) = previous_client_snapshots.get(gpu) {
+                current.retain_busy_high_water(previous);
+            }
+        }
+
+        for process_data in new_process_data {
+            trace!("Refreshing process {}…", process_data.pid);
+            updated_processes.insert(process_data.pid);
 
             // refresh our old processes
             if let Some(old_process) = self.processes.get_mut(&process_data.pid) {
@@ -1029,10 +1014,10 @@ impl AppsContext {
                 old_process.timestamp_last = old_process.data.timestamp;
                 old_process.read_bytes_last = old_process.data.read_bytes;
                 old_process.write_bytes_last = old_process.data.write_bytes;
-                old_process.gpu_usage_stats_last = old_process.data.gpu_usage_stats.clone();
-                old_process.npu_usage_stats_last = old_process.data.npu_usage_stats.clone();
+                old_process.npu_usage_stats_last =
+                    std::mem::take(&mut old_process.data.npu_usage_stats);
 
-                old_process.data = process_data.clone();
+                old_process.data = process_data;
             } else {
                 // this is a new process, see if it belongs to a graphical app
                 trace!("{} is a new process", process_data.pid);
@@ -1054,6 +1039,9 @@ impl AppsContext {
                 self.processes.insert(pid, new_process);
             }
         }
+
+        self.gpu_client_snapshots_last = previous_client_snapshots;
+        self.gpu_client_snapshots = current_client_snapshots;
 
         // collect the I/O stats for died app processes so an app doesn't suddenly have less total disk I/O
         self.apps.values_mut().for_each(|app| {
@@ -1106,5 +1094,224 @@ impl AppsContext {
             .retain(|pid, _| updated_processes.contains(pid));
 
         trace!("AppsContext refresh done within {:.2?}", start.elapsed());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use process_data::gpu_usage::{
+        GpuClientId, GpuClientSnapshot, GpuClientSnapshots, GpuDriverStats,
+    };
+    use process_data::units::IntegerPercentage;
+
+    const MS: u64 = 1_000_000;
+
+    fn test_context(gpus_with_combined_media_engine: Vec<GpuIdentifier>) -> AppsContext {
+        let mut apps = HashMap::new();
+        apps.insert(
+            None,
+            App {
+                processes: Vec::new(),
+                commandline: None,
+                executable_name: None,
+                display_name: "System Processes".to_string(),
+                description: None,
+                icon: ThemedIcon::new("system-processes-symbolic").into(),
+                id: None,
+                read_bytes_from_dead_processes: 0,
+                write_bytes_from_dead_processes: 0,
+                containerization: Containerization::None,
+            },
+        );
+        AppsContext {
+            apps,
+            processes: HashMap::new(),
+            gpus_with_combined_media_engine,
+            gpu_client_snapshots: BTreeMap::new(),
+            gpu_client_snapshots_last: BTreeMap::new(),
+            deferred: HashMap::new(),
+        }
+    }
+
+    fn xe_process(
+        pid: i32,
+        gpu: GpuIdentifier,
+        clients: &[(u64, u64, u64, u64, u64)],
+    ) -> ProcessData {
+        let mut snapshots = GpuClientSnapshots::default();
+        for &(id, busy, total, mem_bytes, timestamp_ms) in clients {
+            snapshots.clients.insert(
+                GpuClientId::Drm(id),
+                GpuClientSnapshot {
+                    driver_stats: GpuDriverStats::XeStats {
+                        gfx_cycles: busy,
+                        gfx_total_cycles: total,
+                        compute_cycles: 0,
+                        compute_total_cycles: 0,
+                        video_cycles: 0,
+                        video_total_cycles: 0,
+                        mem_bytes,
+                        vram_bytes: None,
+                    },
+                    timestamp_ns: timestamp_ms * MS,
+                },
+            );
+        }
+        ProcessData {
+            pid,
+            comm: format!("proc-{pid}"),
+            gpu_usage_stats: BTreeMap::from([(gpu, snapshots)]),
+            ..Default::default()
+        }
+    }
+
+    fn assert_approx(actual: f32, expected: f32) {
+        assert!((actual - expected).abs() < 0.0001, "{actual} != {expected}");
+    }
+
+    #[test]
+    fn shared_client_uses_canonical_snapshot_and_deduplicates_usage_and_memory() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut ctx = test_context(Vec::new());
+        let mem = 2 * 1024 * 1024 * 1024;
+
+        ctx.refresh(vec![
+            xe_process(101, gpu, &[(42, 1000, 10000, mem, 1000)]),
+            xe_process(102, gpu, &[(42, 1040, 10040, mem, 1040)]),
+        ]);
+        assert_eq!(ctx.get_app(&None).unwrap().gpu_mem_usage(&ctx), mem);
+        assert_eq!(ctx.get_process(101).unwrap().gpu_mem_usage(&ctx), mem);
+
+        ctx.refresh(vec![
+            xe_process(101, gpu, &[(42, 1020, 10100, mem, 2000)]),
+            xe_process(102, gpu, &[(42, 1020, 10100, mem, 2000)]),
+        ]);
+        let app = ctx.get_app(&None).unwrap();
+        assert_approx(ctx.get_process(101).unwrap().gpu_fractions(&ctx).gfx, 0.2);
+        assert_approx(ctx.get_process(102).unwrap().gpu_fractions(&ctx).gfx, 0.2);
+        assert_approx(app.gpu_fractions(&ctx).gfx, 0.2);
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.2);
+        assert_eq!(app.gpu_mem_usage(&ctx), mem);
+        assert_eq!(ctx.vram_usage(gpu), mem);
+
+        ctx.refresh(vec![
+            xe_process(101, gpu, &[(42, 990, 10200, mem, 3000)]),
+            xe_process(102, gpu, &[(42, 990, 10200, mem, 3000)]),
+        ]);
+        assert_approx(ctx.get_process(102).unwrap().gpu_fractions(&ctx).gfx, 0.0);
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.0);
+
+        ctx.refresh(vec![
+            xe_process(101, gpu, &[(42, 1050, 10300, mem, 4000)]),
+            xe_process(102, gpu, &[(42, 1050, 10300, mem, 4000)]),
+        ]);
+        assert_approx(ctx.get_process(101).unwrap().gpu_fractions(&ctx).gfx, 0.3);
+        assert_approx(ctx.get_process(102).unwrap().gpu_fractions(&ctx).gfx, 0.3);
+        assert_approx(ctx.get_app(&None).unwrap().gpu_fractions(&ctx).gfx, 0.3);
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.3);
+    }
+
+    #[test]
+    fn shared_client_handoff_keeps_continuity_when_original_process_exits() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut ctx = test_context(Vec::new());
+
+        ctx.refresh(vec![xe_process(201, gpu, &[(7, 100, 1000, 4096, 1000)])]);
+        ctx.refresh(vec![xe_process(202, gpu, &[(7, 150, 1100, 4096, 2000)])]);
+
+        let app = ctx.get_app(&None).unwrap();
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.5);
+        assert_approx(app.gpu_fractions(&ctx).gfx, 0.5);
+        assert_approx(ctx.get_process(202).unwrap().gpu_fractions(&ctx).gfx, 0.5);
+    }
+
+    #[test]
+    fn first_tick_nvidia_process_reports_usage_immediately_while_new_drm_process_is_zero() {
+        let nv_gpu = GpuIdentifier::Enumerator(0);
+        let drm_gpu = GpuIdentifier::Enumerator(1);
+
+        let nvidia_process = |pid, gfx, enc, dec, mem_bytes, timestamp_ms| {
+            let mut snapshots = GpuClientSnapshots::default();
+            snapshots.clients.insert(
+                GpuClientId::Process(pid),
+                GpuClientSnapshot {
+                    driver_stats: GpuDriverStats::NvidiaStats {
+                        gfx_percentage: IntegerPercentage::try_new(gfx).unwrap(),
+                        enc_percentage: IntegerPercentage::try_new(enc).unwrap(),
+                        dec_percentage: IntegerPercentage::try_new(dec).unwrap(),
+                        mem_bytes,
+                    },
+                    timestamp_ns: timestamp_ms * MS,
+                },
+            );
+            ProcessData {
+                pid,
+                comm: format!("nv-{pid}"),
+                gpu_usage_stats: BTreeMap::from([(nv_gpu, snapshots)]),
+                ..Default::default()
+            }
+        };
+
+        // First tick with NVIDIA process reports instantaneous gauge immediately.
+        let mut nv_ctx = test_context(Vec::new());
+        nv_ctx.refresh(vec![nvidia_process(101, 80, 25, 50, 2048, 1000)]);
+        let proc_fracs = nv_ctx.get_process(101).unwrap().gpu_fractions(&nv_ctx);
+        assert_approx(proc_fracs.gfx, 0.80);
+        assert_approx(proc_fracs.enc, 0.25);
+        assert_approx(proc_fracs.dec, 0.50);
+        let app_fracs = nv_ctx.get_app(&None).unwrap().gpu_fractions(&nv_ctx);
+        assert_approx(app_fracs.gfx, 0.80);
+        assert_approx(app_fracs.enc, 0.25);
+        assert_approx(app_fracs.dec, 0.50);
+        let gpu_fracs = nv_ctx.gpu_fractions(nv_gpu);
+        assert_approx(gpu_fracs.gfx, 0.80);
+        assert_approx(gpu_fracs.enc, 0.25);
+        assert_approx(gpu_fracs.dec, 0.50);
+
+        // First tick with a DRM client still reports 0.0 until a baseline exists.
+        let mut drm_ctx = test_context(Vec::new());
+        drm_ctx.refresh(vec![xe_process(
+            201,
+            drm_gpu,
+            &[(7, 800, 1000, 4096, 1000)],
+        )]);
+        let drm_proc_fracs = drm_ctx.get_process(201).unwrap().gpu_fractions(&drm_ctx);
+        assert_approx(drm_proc_fracs.gfx, 0.0);
+        assert_approx(drm_proc_fracs.enc, 0.0);
+        assert_approx(drm_proc_fracs.dec, 0.0);
+        let drm_app_fracs = drm_ctx.get_app(&None).unwrap().gpu_fractions(&drm_ctx);
+        assert_approx(drm_app_fracs.gfx, 0.0);
+        assert_approx(drm_ctx.gpu_fractions(drm_gpu).gfx, 0.0);
+
+        // New NVIDIA and DRM clients joining an already-tracked GPU on a later tick:
+        // NVIDIA reports immediately while the newly-appeared DRM client contributes 0.0.
+        let mut mixed_ctx = test_context(Vec::new());
+        mixed_ctx.refresh(vec![xe_process(301, nv_gpu, &[(1, 100, 1000, 0, 1000)])]);
+        mixed_ctx.refresh(vec![
+            xe_process(301, nv_gpu, &[(1, 100, 1100, 0, 2000)]),
+            nvidia_process(302, 80, 25, 50, 2048, 2000),
+            xe_process(303, nv_gpu, &[(2, 500, 1100, 0, 2000)]),
+        ]);
+        assert_approx(
+            mixed_ctx
+                .get_process(302)
+                .unwrap()
+                .gpu_fractions(&mixed_ctx)
+                .gfx,
+            0.80,
+        );
+        assert_approx(
+            mixed_ctx
+                .get_process(303)
+                .unwrap()
+                .gpu_fractions(&mixed_ctx)
+                .gfx,
+            0.0,
+        );
+        let mixed_app = mixed_ctx.get_app(&None).unwrap().gpu_fractions(&mixed_ctx);
+        assert_approx(mixed_app.gfx, 0.80);
+        assert_approx(mixed_app.enc, 0.25);
+        assert_approx(mixed_app.dec, 0.50);
     }
 }

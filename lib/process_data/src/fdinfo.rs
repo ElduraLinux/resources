@@ -7,7 +7,7 @@ use std::str::FromStr;
 
 use log::trace;
 
-use crate::gpu_usage::{GpuIdentifier, GpuUsageStats};
+use crate::gpu_usage::{GpuClientId, GpuClientSnapshots, GpuDriverStats, GpuIdentifier};
 use crate::npu_usage::NpuUsageStats;
 use crate::pci_slot::PciSlot;
 
@@ -26,7 +26,7 @@ const FDINFO_MAX_SIZE: usize = 256 * 1024;
 
 #[derive(Debug, Default)]
 pub struct DrmUsageStats {
-    pub gpu: BTreeMap<GpuIdentifier, GpuUsageStats>,
+    pub gpu: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
     pub npu: BTreeMap<PciSlot, NpuUsageStats>,
 }
 
@@ -415,6 +415,7 @@ fn parse_drm_mem_bytes(value: &str) -> Option<u64> {
 /// and then `drm-total-*` when `resident` is not emitted.
 #[derive(Default, Clone, Copy)]
 struct MemAccumulator {
+    has_any: bool,
     has_resident: bool,
     resident: u64,
     has_legacy: bool,
@@ -424,16 +425,19 @@ struct MemAccumulator {
 
 impl MemAccumulator {
     fn add_resident(&mut self, bytes: u64) {
+        self.has_any = true;
         self.has_resident = true;
         self.resident = self.resident.saturating_add(bytes);
     }
 
     fn add_legacy(&mut self, bytes: u64) {
+        self.has_any = true;
         self.has_legacy = true;
         self.legacy = self.legacy.saturating_add(bytes);
     }
 
     fn add_total(&mut self, bytes: u64) {
+        self.has_any = true;
         self.total = self.total.saturating_add(bytes);
     }
 
@@ -446,11 +450,16 @@ impl MemAccumulator {
             self.total
         }
     }
+
+    fn resolve_if_present(self) -> Option<u64> {
+        self.has_any.then(|| self.resolve())
+    }
 }
 
 #[derive(Default)]
 struct ParsedDrmFdinfo<'a> {
     driver: Option<&'a str>,
+    client_id: Option<u64>,
     pdev: Option<&'a str>,
 
     // Engine busy times (ns)
@@ -528,6 +537,7 @@ fn parse_drm_fdinfo(content: &str) -> ParsedDrmFdinfo<'_> {
 
         match drm_key {
             "driver" => parsed.driver = Some(value),
+            "client-id" => parsed.client_id = parse_drm_u64(value),
             "pdev" => parsed.pdev = Some(value),
             _ if drm_key.starts_with("engine-capacity-") => {}
             _ if drm_key.starts_with("engine-") => {
@@ -609,58 +619,71 @@ fn record_parsed_fdinfo(
 
     let pci_slot = parsed.pdev.and_then(|field| PciSlot::from_str(field).ok());
 
+    if driver == "amdxdna_accel_driver" {
+        let npu_slot = pci_slot.unwrap_or_default();
+        let npu_stats = NpuUsageStats::AmdxdnaStats {
+            usage_ns: parsed.engine_npu_amdxdna_ns,
+            mem_bytes: parsed.mem_memory.resolve(),
+        };
+        trace!("Successfully got NPU statistics from fdinfo {pid}/{fd_num}");
+        stats
+            .npu
+            .entry(npu_slot)
+            .and_modify(|existing| *existing = existing.greater(&npu_stats))
+            .or_insert(npu_stats);
+        return;
+    }
+
+    // Per kernel drm-usage-stats.rst and igt_parse_drm_fdinfo, `drm-client-id` is
+    // mandatory for identifying distinct vs duplicated DRM file descriptions.
+    let Some(client_id) = parsed.client_id else {
+        return;
+    };
+
     let gpu_stats = match driver {
-        "amdgpu" => Some(GpuUsageStats::AmdgpuStats {
-            gfx_ns: parsed
-                .engine_gfx_ns
-                .saturating_add(parsed.engine_compute_ns),
-            enc_ns: parsed.engine_enc_ns,
-            dec_ns: parsed.engine_dec_ns,
-            mem_bytes: parsed
-                .mem_amdgpu_vram
-                .resolve()
-                .saturating_add(parsed.mem_amdgpu_gtt.resolve()),
-        }),
-        "i915" => Some(GpuUsageStats::I915Stats {
-            gfx_ns: parsed
-                .engine_render_ns
-                .saturating_add(parsed.engine_compute_ns),
-            video_ns: parsed.engine_video_ns,
-            mem_bytes: parsed
-                .mem_i915_local
-                .resolve()
-                .saturating_add(parsed.mem_system.resolve()),
-        }),
-        "v3d" => Some(GpuUsageStats::V3dStats {
+        "amdgpu" => {
+            let vram = parsed.mem_amdgpu_vram.resolve_if_present();
+            let gtt = parsed.mem_amdgpu_gtt.resolve();
+            Some(GpuDriverStats::AmdgpuStats {
+                gfx_ns: parsed
+                    .engine_gfx_ns
+                    .saturating_add(parsed.engine_compute_ns),
+                enc_ns: parsed.engine_enc_ns,
+                dec_ns: parsed.engine_dec_ns,
+                mem_bytes: vram.unwrap_or(0).saturating_add(gtt),
+                vram_bytes: vram,
+            })
+        }
+        "i915" => {
+            let local = parsed.mem_i915_local.resolve_if_present();
+            let system = parsed.mem_system.resolve();
+            Some(GpuDriverStats::I915Stats {
+                gfx_ns: parsed
+                    .engine_render_ns
+                    .saturating_add(parsed.engine_compute_ns),
+                video_ns: parsed.engine_video_ns,
+                mem_bytes: local.unwrap_or(0).saturating_add(system),
+                vram_bytes: local,
+            })
+        }
+        "v3d" => Some(GpuDriverStats::V3dStats {
             gfx_ns: parsed.engine_render_ns,
             mem_bytes: parsed.mem_memory.resolve(),
         }),
-        "xe" => Some(GpuUsageStats::XeStats {
-            gfx_cycles: parsed.cycles_rcs,
-            gfx_total_cycles: parsed.total_cycles_rcs,
-            compute_cycles: parsed.cycles_ccs,
-            compute_total_cycles: parsed.total_cycles_ccs,
-            video_cycles: parsed.cycles_vcs,
-            video_total_cycles: parsed.total_cycles_vcs,
-            mem_bytes: parsed
-                .mem_xe_vram
-                .resolve()
-                .saturating_add(parsed.mem_xe_gtt.resolve())
-                .saturating_add(parsed.mem_system.resolve()),
-        }),
-        "amdxdna_accel_driver" => {
-            let npu_slot = pci_slot.unwrap_or_default();
-            let npu_stats = NpuUsageStats::AmdxdnaStats {
-                usage_ns: parsed.engine_npu_amdxdna_ns,
-                mem_bytes: parsed.mem_memory.resolve(),
-            };
-            trace!("Successfully got NPU statistics from fdinfo {pid}/{fd_num}");
-            stats
-                .npu
-                .entry(npu_slot)
-                .and_modify(|existing| *existing = existing.greater(&npu_stats))
-                .or_insert(npu_stats);
-            None
+        "xe" => {
+            let vram = parsed.mem_xe_vram.resolve_if_present();
+            let gtt = parsed.mem_xe_gtt.resolve();
+            let system = parsed.mem_system.resolve();
+            Some(GpuDriverStats::XeStats {
+                gfx_cycles: parsed.cycles_rcs,
+                gfx_total_cycles: parsed.total_cycles_rcs,
+                compute_cycles: parsed.cycles_ccs,
+                compute_total_cycles: parsed.total_cycles_ccs,
+                video_cycles: parsed.cycles_vcs,
+                video_total_cycles: parsed.total_cycles_vcs,
+                mem_bytes: vram.unwrap_or(0).saturating_add(gtt).saturating_add(system),
+                vram_bytes: vram,
+            })
         }
         _ => None,
     };
@@ -671,8 +694,8 @@ fn record_parsed_fdinfo(
         stats
             .gpu
             .entry(gpu_id)
-            .and_modify(|existing| *existing = existing.greater(&driver_stats))
-            .or_insert(driver_stats);
+            .or_default()
+            .insert_client(GpuClientId::Drm(client_id), driver_stats);
     }
 }
 
@@ -894,22 +917,26 @@ drm-total-vram1:\t1 GiB
         let mut stats = DrmUsageStats::default();
         record_test(1000, 5, content, &mut stats);
 
-        let GpuUsageStats::XeStats {
+        let gpu = stats.gpu.values().next().unwrap();
+        let GpuDriverStats::XeStats {
             gfx_cycles,
             gfx_total_cycles,
             mem_bytes,
+            vram_bytes,
             ..
-        } = *stats.gpu.values().next().unwrap()
+        } = gpu.clients[&GpuClientId::Drm(42)].driver_stats
         else {
             panic!();
         };
 
         assert_eq!(gfx_cycles, 100);
         assert_eq!(gfx_total_cycles, 1000);
+        assert_eq!(vram_bytes, Some(2 * 1024 * 1024 + 1024 * 1024 * 1024));
         assert_eq!(
             mem_bytes,
             512 * 1024 * 1024 + 10 * 1024 + 2 * 1024 * 1024 + 1024 * 1024 * 1024
         );
+        assert_eq!(gpu.vram_usage(), 2 * 1024 * 1024 + 1024 * 1024 * 1024);
 
         let integrated = "\
 drm-driver:\txe
@@ -924,12 +951,51 @@ drm-resident-gtt:\t16 MiB
 ";
         let mut integrated_stats = DrmUsageStats::default();
         record_test(1000, 6, integrated, &mut integrated_stats);
-        let GpuUsageStats::XeStats { mem_bytes, .. } =
-            *integrated_stats.gpu.values().next().unwrap()
+        let integrated_gpu = integrated_stats.gpu.values().next().unwrap();
+        let GpuDriverStats::XeStats {
+            mem_bytes,
+            vram_bytes,
+            ..
+        } = integrated_gpu.clients[&GpuClientId::Drm(43)].driver_stats
         else {
             panic!();
         };
+        assert_eq!(vram_bytes, None);
         assert_eq!(mem_bytes, (64 + 16) * 1024 * 1024);
+        assert_eq!(integrated_gpu.vram_usage(), (64 + 16) * 1024 * 1024);
+    }
+
+    #[test]
+    fn distinct_clients_survive_duplicates_deduplicate_and_missing_client_id_is_rejected() {
+        let make = |client: Option<u64>, busy: u64| {
+            let mut s = format!(
+                "drm-driver:\txe\ndrm-pdev:\t0000:00:02.0\ndrm-cycles-rcs:\t{busy}\ndrm-total-cycles-rcs:\t10000\n"
+            );
+            if let Some(c) = client {
+                s.push_str(&format!("drm-client-id:\t{c}\n"));
+            }
+            s
+        };
+        let mut stats = DrmUsageStats::default();
+        record_test(43997, 274, &make(Some(263), 0), &mut stats);
+        record_test(43997, 304, &make(Some(266), 8000), &mut stats);
+        record_test(43997, 305, &make(Some(266), 8001), &mut stats);
+        record_test(43997, 1, &make(None, 1), &mut stats);
+        record_test(43997, 2, &make(None, 2), &mut stats);
+        record_test(43997, 3, &make(Some(0), 3), &mut stats);
+
+        let gpu = stats.gpu.values().next().unwrap();
+        assert_eq!(gpu.clients.len(), 3);
+        let GpuDriverStats::XeStats {
+            gfx_cycles,
+            gfx_total_cycles,
+            ..
+        } = gpu.clients[&GpuClientId::Drm(266)].driver_stats
+        else {
+            panic!();
+        };
+        assert_eq!(gfx_cycles, 8000);
+        assert_eq!(gfx_total_cycles, 10000);
     }
 
     #[test]

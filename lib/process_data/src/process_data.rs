@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::cgroup;
 use crate::fdinfo;
-use crate::gpu_usage::{GpuIdentifier, GpuUsageStats};
+use crate::gpu_usage::{GpuClientSnapshots, GpuIdentifier};
 use crate::npu_usage::NpuUsageStats;
 use crate::nvidia::NvidiaSnapshot;
 use crate::pci_slot::PciSlot;
@@ -130,7 +130,7 @@ pub struct ProcessData {
     pub read_bytes: Option<u64>,
     pub write_bytes: Option<u64>,
     pub timestamp: u64,
-    pub gpu_usage_stats: BTreeMap<GpuIdentifier, GpuUsageStats>,
+    pub gpu_usage_stats: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
     pub npu_usage_stats: BTreeMap<PciSlot, NpuUsageStats>,
     pub appimage_path: Option<String>,
     pub steam_appid: Option<u32>,
@@ -265,7 +265,12 @@ impl ProcessData {
 
         trace!("Collecting NVIDIA statistics for {pid}…");
         let mut gpu_usage_stats = drm_stats.gpu;
-        gpu_usage_stats.extend(nvidia_stats.gpu_usage_stats_all(pid));
+        for (gpu_id, snapshots) in nvidia_stats.gpu_usage_stats_all(pid) {
+            let entry = gpu_usage_stats.entry(gpu_id).or_default();
+            for (client_id, sample) in snapshots.clients {
+                entry.merge_observation(client_id, sample);
+            }
+        }
 
         let npu_usage_stats = drm_stats.npu;
 

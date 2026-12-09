@@ -32,12 +32,11 @@ impl IntegerPercentage {
 }
 
 #[must_use]
-pub fn ns_delta_to_usage_fraction(newer_ns: u64, older_ns: u64, time_delta_ms: u64) -> Option<f32> {
-    if time_delta_ms == 0 {
+pub fn ns_delta_to_usage_fraction(newer_ns: u64, older_ns: u64, elapsed_ns: u64) -> Option<f32> {
+    if elapsed_ns == 0 {
         None
     } else {
-        let elapsed_ns = time_delta_ms * 1_000_000;
-        Some(newer_ns.saturating_sub(older_ns) as f32 / elapsed_ns as f32)
+        Some((newer_ns.saturating_sub(older_ns) as f64 / elapsed_ns as f64) as f32)
     }
 }
 
