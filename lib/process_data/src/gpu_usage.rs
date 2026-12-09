@@ -38,6 +38,103 @@ pub enum GpuClientId {
     Process(libc::pid_t),
 }
 
+/// Nanosecond-based engine busy counter paired with its `drm-engine-capacity-*` value.
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, Serialize, Deserialize, PartialOrd, Ord)]
+pub struct EngineNs {
+    pub busy_ns: u64,
+    pub capacity: u32,
+}
+
+impl Default for EngineNs {
+    fn default() -> Self {
+        Self {
+            busy_ns: 0,
+            capacity: 1,
+        }
+    }
+}
+
+impl EngineNs {
+    #[must_use]
+    pub const fn new(busy_ns: u64, capacity: u32) -> Self {
+        Self {
+            busy_ns,
+            capacity: if capacity == 0 { 1 } else { capacity },
+        }
+    }
+
+    #[must_use]
+    pub fn fraction(self, old: Self, elapsed_ns: u64) -> f32 {
+        ns_delta_to_usage_fraction(self.busy_ns, old.busy_ns, elapsed_ns, self.capacity)
+            .unwrap_or_default()
+    }
+
+    fn retain_high_water(&mut self, old: Self) {
+        self.busy_ns = self.busy_ns.max(old.busy_ns);
+    }
+}
+
+/// Cycle-based engine busy/total counters paired with `drm-engine-capacity-*` (Xe).
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, Serialize, Deserialize, PartialOrd, Ord)]
+pub struct EngineCycles {
+    pub busy_cycles: u64,
+    pub total_cycles: u64,
+    pub capacity: u32,
+}
+
+impl Default for EngineCycles {
+    fn default() -> Self {
+        Self {
+            busy_cycles: 0,
+            total_cycles: 0,
+            capacity: 1,
+        }
+    }
+}
+
+impl EngineCycles {
+    #[must_use]
+    pub const fn new(busy_cycles: u64, total_cycles: u64, capacity: u32) -> Self {
+        Self {
+            busy_cycles,
+            total_cycles,
+            capacity: if capacity == 0 { 1 } else { capacity },
+        }
+    }
+
+    #[must_use]
+    pub fn fraction(self, old: Self) -> f32 {
+        cycles_delta_to_usage_fraction(
+            self.busy_cycles,
+            old.busy_cycles,
+            self.total_cycles,
+            old.total_cycles,
+            self.capacity,
+        )
+        .unwrap_or_default()
+    }
+
+    /// Keep busy counters monotonic within one client while the reference clock
+    /// advances. A backwards reference clock (e.g. GPU reset / suspend) starts a
+    /// fresh baseline instead of carrying stale high-water marks across epochs.
+    fn retain_high_water(&mut self, old: Self) {
+        if self.total_cycles >= old.total_cycles {
+            self.busy_cycles = self.busy_cycles.max(old.busy_cycles);
+        }
+    }
+}
+
+/// Preserve the last valid cycle sample when the kernel temporarily omits an engine's
+/// cycle fields (e.g. Xe unable to wake an engine), while still applying high-water
+/// protection and clock-reset detection when both samples are present.
+fn retain_cycles_high_water(new: &mut Option<EngineCycles>, old: Option<EngineCycles>) {
+    match (new, old) {
+        (Some(curr), Some(prev)) => curr.retain_high_water(prev),
+        (slot @ None, Some(prev)) => *slot = Some(prev),
+        _ => {}
+    }
+}
+
 /// One observation of a client, timestamped in nanoseconds on `CLOCK_MONOTONIC`.
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GpuClientSnapshot {
@@ -51,6 +148,16 @@ impl GpuClientSnapshot {
             return;
         }
         self.driver_stats.retain_busy_high_water(&old.driver_stats);
+    }
+
+    /// Keep the first complete observation of a client within the same scan tick,
+    /// while allowing a subsequent observation of the same client to populate Xe
+    /// engine cycle fields that were transiently omitted (`None`) on the first read.
+    pub fn merge_same_tick(&mut self, other: &Self) {
+        let had_no_cycles = self.driver_stats.xe_has_no_cycles();
+        if self.driver_stats.fill_missing_cycles(&other.driver_stats) && had_no_cycles {
+            self.timestamp_ns = other.timestamp_ns;
+        }
     }
 }
 
@@ -70,15 +177,36 @@ impl GpuClientSnapshots {
 
     pub fn insert_client(&mut self, id: GpuClientId, driver_stats: GpuDriverStats) {
         // Keep one complete sample per client. Repeated FD observations of the same
-        // client must not add load or mix counters from different reads.
-        self.clients.entry(id).or_insert_with(|| GpuClientSnapshot {
-            driver_stats,
-            timestamp_ns: monotonic_as_nanos(),
-        });
+        // client must not add load or mix counters from different reads, except to
+        // fill in Xe engine cycles that were omitted on an earlier read in this tick.
+        match self.clients.entry(id) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(GpuClientSnapshot {
+                    driver_stats,
+                    timestamp_ns: monotonic_as_nanos(),
+                });
+            }
+            std::collections::btree_map::Entry::Occupied(mut slot) => {
+                if slot.get().driver_stats.xe_has_missing_cycles() {
+                    let had_no_cycles = slot.get().driver_stats.xe_has_no_cycles();
+                    if slot
+                        .get_mut()
+                        .driver_stats
+                        .fill_missing_cycles(&driver_stats)
+                        && had_no_cycles
+                    {
+                        slot.get_mut().timestamp_ns = monotonic_as_nanos();
+                    }
+                }
+            }
+        }
     }
 
     pub fn merge_observation(&mut self, id: GpuClientId, sample: GpuClientSnapshot) {
-        self.clients.entry(id).or_insert(sample);
+        self.clients
+            .entry(id)
+            .and_modify(|existing| existing.merge_same_tick(&sample))
+            .or_insert(sample);
     }
 
     pub fn retain_busy_high_water(&mut self, old: &Self) {
@@ -183,6 +311,7 @@ struct EngineFractions {
     compute: f32,
     enc: f32,
     dec: f32,
+    combine_media: bool,
 }
 
 impl EngineFractions {
@@ -191,15 +320,27 @@ impl EngineFractions {
         self.compute += other.compute;
         self.enc += other.enc;
         self.dec += other.dec;
+        self.combine_media |= other.combine_media;
     }
 
     fn into_gpu_fractions(self) -> GpuFractions {
+        let render = self.render.clamp(0.0, 1.0);
+        let compute = self.compute.clamp(0.0, 1.0);
+        let mut enc = self.enc.clamp(0.0, 1.0);
+        let mut dec = self.dec.clamp(0.0, 1.0);
+        if self.combine_media {
+            let media = enc.max(dec);
+            enc = media;
+            dec = media;
+        }
         GpuFractions {
-            // Render and compute share one graphics metric in the UI; take the
-            // busier engine after aggregating clients, not per client.
-            gfx: self.render.max(self.compute),
-            enc: self.enc,
-            dec: self.dec,
+            // Render and compute are distinct engine classes sharing one graphics
+            // metric in the UI. Taking the busiest engine class after per-engine
+            // client aggregation keeps i915, xe, amdgpu, and v3d consistent and
+            // avoids double-counting concurrent 3D + async-compute workloads.
+            gfx: render.max(compute),
+            enc,
+            dec,
         }
     }
 }
@@ -221,6 +362,7 @@ fn client_fractions(
             compute: 0.0,
             enc: enc_percentage.fraction(),
             dec: dec_percentage.fraction(),
+            combine_media: false,
         });
     }
 
@@ -233,98 +375,94 @@ fn client_fractions(
     Some(match (&sample.driver_stats, &previous.driver_stats) {
         (
             GpuDriverStats::AmdgpuStats {
-                gfx_ns: new_gfx,
-                enc_ns: new_enc,
-                dec_ns: new_dec,
+                gfx: new_gfx,
+                compute: new_compute,
+                enc: new_enc,
+                dec: new_dec,
+                combined_media,
                 ..
             },
             GpuDriverStats::AmdgpuStats {
-                gfx_ns: old_gfx,
-                enc_ns: old_enc,
-                dec_ns: old_dec,
+                gfx: old_gfx,
+                compute: old_compute,
+                enc: old_enc,
+                dec: old_dec,
                 ..
             },
         ) => EngineFractions {
-            render: ns_delta_to_usage_fraction(*new_gfx, *old_gfx, elapsed_ns).unwrap_or_default(),
-            compute: 0.0,
-            enc: ns_delta_to_usage_fraction(*new_enc, *old_enc, elapsed_ns).unwrap_or_default(),
-            dec: ns_delta_to_usage_fraction(*new_dec, *old_dec, elapsed_ns).unwrap_or_default(),
+            render: new_gfx.fraction(*old_gfx, elapsed_ns),
+            compute: new_compute.fraction(*old_compute, elapsed_ns),
+            enc: new_enc.fraction(*old_enc, elapsed_ns),
+            dec: new_dec.fraction(*old_dec, elapsed_ns),
+            combine_media: *combined_media,
         },
         (
             GpuDriverStats::I915Stats {
-                gfx_ns: new_gfx,
-                video_ns: new_video,
+                render: new_render,
+                compute: new_compute,
+                video: new_video,
                 ..
             },
             GpuDriverStats::I915Stats {
-                gfx_ns: old_gfx,
-                video_ns: old_video,
+                render: old_render,
+                compute: old_compute,
+                video: old_video,
+                ..
+            },
+        ) => {
+            let video = new_video.fraction(*old_video, elapsed_ns);
+            EngineFractions {
+                render: new_render.fraction(*old_render, elapsed_ns),
+                compute: new_compute.fraction(*old_compute, elapsed_ns),
+                // Resources treats Intel media engines as combined encode/decode.
+                enc: video,
+                dec: video,
+                combine_media: false,
+            }
+        }
+        (
+            GpuDriverStats::V3dStats {
+                render: new_render,
+                compute: new_compute,
+                ..
+            },
+            GpuDriverStats::V3dStats {
+                render: old_render,
+                compute: old_compute,
                 ..
             },
         ) => EngineFractions {
-            render: ns_delta_to_usage_fraction(*new_gfx, *old_gfx, elapsed_ns).unwrap_or_default(),
-            compute: 0.0,
-            enc: ns_delta_to_usage_fraction(*new_video, *old_video, elapsed_ns).unwrap_or_default(),
-            dec: 0.0,
-        },
-        (
-            GpuDriverStats::V3dStats {
-                gfx_ns: new_gfx, ..
-            },
-            GpuDriverStats::V3dStats {
-                gfx_ns: old_gfx, ..
-            },
-        ) => EngineFractions {
-            render: ns_delta_to_usage_fraction(*new_gfx, *old_gfx, elapsed_ns).unwrap_or_default(),
+            render: new_render.fraction(*old_render, elapsed_ns),
+            compute: new_compute.fraction(*old_compute, elapsed_ns),
             ..Default::default()
         },
         (
             GpuDriverStats::XeStats {
-                gfx_cycles: new_gfx,
-                gfx_total_cycles: new_gfx_total,
-                compute_cycles: new_compute,
-                compute_total_cycles: new_compute_total,
-                video_cycles: new_video,
-                video_total_cycles: new_video_total,
+                render: new_render,
+                compute: new_compute,
+                video: new_video,
                 ..
             },
             GpuDriverStats::XeStats {
-                gfx_cycles: old_gfx,
-                gfx_total_cycles: old_gfx_total,
-                compute_cycles: old_compute,
-                compute_total_cycles: old_compute_total,
-                video_cycles: old_video,
-                video_total_cycles: old_video_total,
+                render: old_render,
+                compute: old_compute,
+                video: old_video,
                 ..
             },
         ) => {
-            // Engine utilization is delta(busy_cycles) / delta(total_cycles).
+            // Engine utilization is delta(busy_cycles) / (delta(total_cycles) * capacity).
             // Total-cycle counters are timing references and must not be summed across clients.
-            let video = cycles_delta_to_usage_fraction(
-                *new_video,
-                *old_video,
-                *new_video_total,
-                *old_video_total,
-            )
-            .unwrap_or_default();
+            let engine_fraction = |new: Option<EngineCycles>, old: Option<EngineCycles>| {
+                new.zip(old).map(|(n, o)| n.fraction(o)).unwrap_or_default()
+            };
+            let video = engine_fraction(*new_video, *old_video);
             EngineFractions {
-                render: cycles_delta_to_usage_fraction(
-                    *new_gfx,
-                    *old_gfx,
-                    *new_gfx_total,
-                    *old_gfx_total,
-                )
-                .unwrap_or_default(),
-                compute: cycles_delta_to_usage_fraction(
-                    *new_compute,
-                    *old_compute,
-                    *new_compute_total,
-                    *old_compute_total,
-                )
-                .unwrap_or_default(),
+                render: engine_fraction(*new_render, *old_render),
+                compute: engine_fraction(*new_compute, *old_compute),
                 // Resources treats Intel Xe media engines as combined encode/decode.
                 enc: video,
                 dec: video,
+                combine_media: false,
             }
         }
         _ => return None,
@@ -395,15 +533,18 @@ impl GpuUsageAccumulator {
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq, Serialize, Deserialize, PartialOrd, Ord)]
 pub enum GpuDriverStats {
     AmdgpuStats {
-        gfx_ns: u64,
-        enc_ns: u64,
-        dec_ns: u64,
+        gfx: EngineNs,
+        compute: EngineNs,
+        enc: EngineNs,
+        dec: EngineNs,
+        combined_media: bool,
         mem_bytes: u64,
         vram_bytes: Option<u64>,
     },
     I915Stats {
-        gfx_ns: u64,
-        video_ns: u64,
+        render: EngineNs,
+        compute: EngineNs,
+        video: EngineNs,
         mem_bytes: u64,
         vram_bytes: Option<u64>,
     },
@@ -414,16 +555,14 @@ pub enum GpuDriverStats {
         mem_bytes: u64,
     },
     V3dStats {
-        gfx_ns: u64,
+        render: EngineNs,
+        compute: EngineNs,
         mem_bytes: u64,
     },
     XeStats {
-        gfx_cycles: u64,
-        gfx_total_cycles: u64,
-        compute_cycles: u64,
-        compute_total_cycles: u64,
-        video_cycles: u64,
-        video_total_cycles: u64,
+        render: Option<EngineCycles>,
+        compute: Option<EngineCycles>,
+        video: Option<EngineCycles>,
         mem_bytes: u64,
         vram_bytes: Option<u64>,
     },
@@ -455,87 +594,144 @@ impl GpuDriverStats {
         }
     }
 
+    fn xe_has_missing_cycles(&self) -> bool {
+        matches!(
+            self,
+            Self::XeStats { render: None, .. }
+                | Self::XeStats { compute: None, .. }
+                | Self::XeStats { video: None, .. }
+        )
+    }
+
+    fn xe_has_no_cycles(&self) -> bool {
+        matches!(
+            self,
+            Self::XeStats {
+                render: None,
+                compute: None,
+                video: None,
+                ..
+            }
+        )
+    }
+
+    /// Fill `None` Xe engine slots from another observation of the same client
+    /// within the same scan tick. Returns `true` if any slot was populated.
+    fn fill_missing_cycles(&mut self, other: &Self) -> bool {
+        let (
+            Self::XeStats {
+                render,
+                compute,
+                video,
+                ..
+            },
+            Self::XeStats {
+                render: other_render,
+                compute: other_compute,
+                video: other_video,
+                ..
+            },
+        ) = (self, other)
+        else {
+            return false;
+        };
+
+        let mut changed = false;
+        if render.is_none() && other_render.is_some() {
+            *render = *other_render;
+            changed = true;
+        }
+        if compute.is_none() && other_compute.is_some() {
+            *compute = *other_compute;
+            changed = true;
+        }
+        if video.is_none() && other_video.is_some() {
+            *video = *other_video;
+            changed = true;
+        }
+        changed
+    }
+
     /// Keep busy counters monotonic within one client, without mixing clock samples.
     fn retain_busy_high_water(&mut self, old: &Self) {
         match (self, old) {
             (
                 Self::AmdgpuStats {
-                    gfx_ns,
-                    enc_ns,
-                    dec_ns,
+                    gfx,
+                    compute,
+                    enc,
+                    dec,
                     ..
                 },
                 Self::AmdgpuStats {
-                    gfx_ns: old_gfx,
-                    enc_ns: old_enc,
-                    dec_ns: old_dec,
+                    gfx: old_gfx,
+                    compute: old_compute,
+                    enc: old_enc,
+                    dec: old_dec,
                     ..
                 },
             ) => {
-                *gfx_ns = (*gfx_ns).max(*old_gfx);
-                *enc_ns = (*enc_ns).max(*old_enc);
-                *dec_ns = (*dec_ns).max(*old_dec);
+                gfx.retain_high_water(*old_gfx);
+                compute.retain_high_water(*old_compute);
+                enc.retain_high_water(*old_enc);
+                dec.retain_high_water(*old_dec);
             }
             (
                 Self::I915Stats {
-                    gfx_ns, video_ns, ..
+                    render,
+                    compute,
+                    video,
+                    ..
                 },
                 Self::I915Stats {
-                    gfx_ns: old_gfx,
-                    video_ns: old_video,
+                    render: old_render,
+                    compute: old_compute,
+                    video: old_video,
                     ..
                 },
             ) => {
-                *gfx_ns = (*gfx_ns).max(*old_gfx);
-                *video_ns = (*video_ns).max(*old_video);
+                render.retain_high_water(*old_render);
+                compute.retain_high_water(*old_compute);
+                video.retain_high_water(*old_video);
             }
             (
-                Self::V3dStats { gfx_ns, .. },
                 Self::V3dStats {
-                    gfx_ns: old_gfx, ..
+                    render, compute, ..
+                },
+                Self::V3dStats {
+                    render: old_render,
+                    compute: old_compute,
+                    ..
                 },
             ) => {
-                *gfx_ns = (*gfx_ns).max(*old_gfx);
+                render.retain_high_water(*old_render);
+                compute.retain_high_water(*old_compute);
             }
             (
                 Self::XeStats {
-                    gfx_cycles,
-                    gfx_total_cycles,
-                    compute_cycles,
-                    compute_total_cycles,
-                    video_cycles,
-                    video_total_cycles,
+                    render,
+                    compute,
+                    video,
                     ..
                 },
                 Self::XeStats {
-                    gfx_cycles: old_gfx,
-                    gfx_total_cycles: old_gfx_total,
-                    compute_cycles: old_compute,
-                    compute_total_cycles: old_compute_total,
-                    video_cycles: old_video,
-                    video_total_cycles: old_video_total,
+                    render: old_render,
+                    compute: old_compute,
+                    video: old_video,
                     ..
                 },
             ) => {
-                if *gfx_total_cycles >= *old_gfx_total {
-                    *gfx_cycles = (*gfx_cycles).max(*old_gfx);
-                }
-                if *compute_total_cycles >= *old_compute_total {
-                    *compute_cycles = (*compute_cycles).max(*old_compute);
-                }
-                if *video_total_cycles >= *old_video_total {
-                    *video_cycles = (*video_cycles).max(*old_video);
-                }
+                retain_cycles_high_water(render, *old_render);
+                retain_cycles_high_water(compute, *old_compute);
+                retain_cycles_high_water(video, *old_video);
             }
             _ => {}
         }
     }
 
     fn combine_media_engines(&mut self) {
-        if let Self::AmdgpuStats { enc_ns, dec_ns, .. } = self {
-            let combined = (*enc_ns).max(*dec_ns);
-            *enc_ns = combined;
-            *dec_ns = combined;
+        if let Self::AmdgpuStats { combined_media, .. } = self {
+            *combined_media = true;
         }
     }
 }
@@ -548,12 +744,9 @@ mod tests {
 
     fn xe(render: u64, compute: u64, total: u64) -> GpuDriverStats {
         GpuDriverStats::XeStats {
-            gfx_cycles: render,
-            gfx_total_cycles: total,
-            compute_cycles: compute,
-            compute_total_cycles: total,
-            video_cycles: 0,
-            video_total_cycles: total,
+            render: Some(EngineCycles::new(render, total, 1)),
+            compute: Some(EngineCycles::new(compute, total, 1)),
+            video: Some(EngineCycles::new(0, total, 1)),
             mem_bytes: 0,
             vram_bytes: None,
         }
@@ -607,14 +800,169 @@ mod tests {
     }
 
     #[test]
+    fn xe_engine_capacity_normalizes_compute_and_media() {
+        let old = samples(
+            &[(
+                1,
+                GpuDriverStats::XeStats {
+                    render: Some(EngineCycles::new(0, 1000, 1)),
+                    compute: Some(EngineCycles::new(0, 1000, 4)),
+                    video: Some(EngineCycles::new(0, 1000, 2)),
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            0,
+        );
+        // 1 of 4 compute engines busy (100/100 cycles -> 25%),
+        // 1 of 2 vcs engines busy (100/100 -> 50%).
+        let new = samples(
+            &[(
+                1,
+                GpuDriverStats::XeStats {
+                    render: Some(EngineCycles::new(0, 1100, 1)),
+                    compute: Some(EngineCycles::new(100, 1100, 4)),
+                    video: Some(EngineCycles::new(100, 1100, 2)),
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            1000,
+        );
+        let fracs = new.fractions(&old);
+        assert_fraction(fracs.gfx, 0.25);
+        assert_fraction(fracs.enc, 0.5);
+        assert_fraction(fracs.dec, 0.5);
+    }
+
+    #[test]
+    fn xe_missing_cycles_preserve_last_valid_baseline_on_recovery() {
+        let tick1 = samples(&[(1, xe(1000, 0, 10000))], 1000);
+        // Tick 2: kernel omitted cycle fields (e.g. engine could not be woken).
+        let mut tick2 = samples(
+            &[(
+                1,
+                GpuDriverStats::XeStats {
+                    render: None,
+                    compute: None,
+                    video: None,
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            2000,
+        );
+        tick2.retain_busy_high_water(&tick1);
+        assert_fraction(tick2.fractions(&tick1).gfx, 0.0);
+
+        // Tick 3: cycle fields return; delta must be computed against tick 1 (80/200 = 40%),
+        // NOT against zero (1080/10200 = 10.59%).
+        let mut tick3 = samples(&[(1, xe(1080, 0, 10200))], 3000);
+        tick3.retain_busy_high_water(&tick2);
+        assert_fraction(tick3.fractions(&tick2).gfx, 0.4);
+    }
+
+    #[test]
+    fn xe_initial_missing_cycles_establish_baseline_on_first_valid_sample() {
+        let tick1 = samples(
+            &[(
+                1,
+                GpuDriverStats::XeStats {
+                    render: None,
+                    compute: None,
+                    video: None,
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            1000,
+        );
+        let mut tick2 = samples(&[(1, xe(1080, 0, 10200))], 2000);
+        tick2.retain_busy_high_water(&tick1);
+        assert_fraction(tick2.fractions(&tick1).gfx, 0.0);
+
+        let mut tick3 = samples(&[(1, xe(1120, 0, 10300))], 3000);
+        tick3.retain_busy_high_water(&tick2);
+        assert_fraction(tick3.fractions(&tick2).gfx, 0.4);
+    }
+
+    #[test]
+    fn xe_same_tick_merge_prefers_present_cycles_over_omitted_ones() {
+        let omitted = GpuDriverStats::XeStats {
+            render: None,
+            compute: None,
+            video: None,
+            mem_bytes: 4096,
+            vram_bytes: Some(4096),
+        };
+        let valid = xe(1080, 0, 10200);
+        let mut snapshots = GpuClientSnapshots::default();
+        snapshots.merge_observation(
+            GpuClientId::Drm(7),
+            GpuClientSnapshot {
+                driver_stats: omitted,
+                timestamp_ns: 1000 * MS,
+            },
+        );
+        snapshots.merge_observation(
+            GpuClientId::Drm(7),
+            GpuClientSnapshot {
+                driver_stats: valid,
+                timestamp_ns: 1005 * MS,
+            },
+        );
+        let merged = snapshots.clients[&GpuClientId::Drm(7)];
+        assert_eq!(merged.timestamp_ns, 1005 * MS);
+        let GpuDriverStats::XeStats { render, .. } = merged.driver_stats else {
+            panic!();
+        };
+        assert_eq!(render, Some(EngineCycles::new(1080, 10200, 1)));
+    }
+
+    #[test]
+    fn i915_uses_capacity_and_max_across_render_and_compute() {
+        let old = samples(
+            &[(
+                1,
+                GpuDriverStats::I915Stats {
+                    render: EngineNs::new(0, 1),
+                    compute: EngineNs::new(0, 4),
+                    video: EngineNs::new(0, 2),
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            1000,
+        );
+        let new = samples(
+            &[(
+                1,
+                GpuDriverStats::I915Stats {
+                    render: EngineNs::new(400_000_000, 1),
+                    compute: EngineNs::new(2_000_000_000, 4), // 2s / (1s * 4) = 0.5
+                    video: EngineNs::new(600_000_000, 2),     // 0.3
+                    mem_bytes: 0,
+                    vram_bytes: None,
+                },
+            )],
+            2000,
+        );
+        let fracs = new.fractions(&old);
+        assert_fraction(fracs.gfx, 0.5);
+        assert_fraction(fracs.enc, 0.3);
+        assert_fraction(fracs.dec, 0.3);
+    }
+
+    #[test]
     fn vram_usage_separates_discrete_vram_from_host_memory_and_falls_back_on_igpu() {
         let discrete = samples(
             &[
                 (
                     1,
                     GpuDriverStats::I915Stats {
-                        gfx_ns: 0,
-                        video_ns: 0,
+                        render: EngineNs::default(),
+                        compute: EngineNs::default(),
+                        video: EngineNs::default(),
                         mem_bytes: 200,
                         vram_bytes: Some(128),
                     },
@@ -622,8 +970,9 @@ mod tests {
                 (
                     2,
                     GpuDriverStats::I915Stats {
-                        gfx_ns: 0,
-                        video_ns: 0,
+                        render: EngineNs::default(),
+                        compute: EngineNs::default(),
+                        video: EngineNs::default(),
                         mem_bytes: 100,
                         vram_bytes: Some(64),
                     },
@@ -638,8 +987,9 @@ mod tests {
             &[(
                 1,
                 GpuDriverStats::I915Stats {
-                    gfx_ns: 0,
-                    video_ns: 0,
+                    render: EngineNs::default(),
+                    compute: EngineNs::default(),
+                    video: EngineNs::default(),
                     mem_bytes: 256,
                     vram_bytes: None,
                 },
@@ -669,6 +1019,19 @@ mod tests {
             1000,
         );
         assert_fraction(new.fractions(&old).gfx, 0.8);
+    }
+
+    #[test]
+    fn per_client_and_per_gpu_jitter_are_clamped_before_multi_gpu_sum() {
+        let old = samples(&[(1, xe(0, 0, 100)), (2, xe(0, 0, 100))], 0);
+        let new = samples(&[(1, xe(120, 0, 200)), (2, xe(30, 0, 200))], 1000);
+        assert_fraction(new.fractions(&old).gfx, 1.0);
+
+        let mut acc = GpuUsageAccumulator::default();
+        acc.add(GpuIdentifier::Enumerator(0), &new, &old);
+        acc.add(GpuIdentifier::Enumerator(1), &new, &old);
+        assert_fraction(acc.fractions().gfx, 2.0);
+        assert_fraction(acc.fractions().clamped().gfx, 1.0);
     }
 
     #[test]
@@ -727,8 +1090,9 @@ mod tests {
     #[test]
     fn ns_clients_keep_separate_lifetimes_and_sampling_intervals() {
         let stats = |n| GpuDriverStats::I915Stats {
-            gfx_ns: n,
-            video_ns: 0,
+            render: EngineNs::new(n, 1),
+            compute: EngineNs::default(),
+            video: EngineNs::default(),
             mem_bytes: 0,
             vram_bytes: None,
         };
@@ -741,6 +1105,37 @@ mod tests {
             2000,
         );
         assert_fraction(new.fractions(&old).gfx, 0.82);
+    }
+
+    #[test]
+    fn combined_media_engines_are_combined_at_fraction_level_without_hiding_activity() {
+        let stats = |enc_ns, enc_cap, dec_ns, dec_cap| GpuDriverStats::AmdgpuStats {
+            gfx: EngineNs::default(),
+            compute: EngineNs::default(),
+            enc: EngineNs::new(enc_ns, enc_cap),
+            dec: EngineNs::new(dec_ns, dec_cap),
+            combined_media: false,
+            mem_bytes: 0,
+            vram_bytes: None,
+        };
+        let mut old = samples(
+            &[
+                (1, stats(1_000_000_000, 2, 200_000_000, 1)),
+                (2, stats(0, 2, 0, 2)),
+            ],
+            1000,
+        );
+        let mut new = samples(
+            &[
+                (1, stats(1_000_000_000, 2, 700_000_000, 1)),
+                (2, stats(600_000_000, 2, 0, 2)),
+            ],
+            2000,
+        );
+        old.combine_media_engines();
+        new.combine_media_engines();
+        assert_fraction(new.fractions(&old).enc, 0.5);
+        assert_fraction(new.fractions(&old).dec, 0.5);
     }
 
     #[test]
@@ -782,7 +1177,8 @@ mod tests {
             &[(
                 1,
                 GpuDriverStats::V3dStats {
-                    gfx_ns: 100_000_000,
+                    render: EngineNs::new(100_000_000, 2),
+                    compute: EngineNs::new(0, 1),
                     mem_bytes: 4096,
                 },
             )],
@@ -792,13 +1188,14 @@ mod tests {
             &[(
                 1,
                 GpuDriverStats::V3dStats {
-                    gfx_ns: 500_000_000,
+                    render: EngineNs::new(900_000_000, 2),
+                    compute: EngineNs::new(600_000_000, 1),
                     mem_bytes: 8192,
                 },
             )],
             2000,
         );
-        assert_fraction(v3d_new.fractions(&v3d_old).gfx, 0.4);
+        assert_fraction(v3d_new.fractions(&v3d_old).gfx, 0.6);
     }
 
     #[test]

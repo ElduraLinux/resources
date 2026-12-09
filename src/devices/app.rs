@@ -969,6 +969,10 @@ impl AppsContext {
         let mut current_client_snapshots: BTreeMap<GpuIdentifier, GpuClientSnapshots> =
             BTreeMap::new();
 
+        // Pass 1: merge all same-tick observations per `(gpu, client_id)` into the
+        // canonical global client table before applying previous-tick high-water
+        // retention, so a transiently incomplete Xe sample on one process cannot
+        // shadow a complete observation from another process sharing the same FD.
         for process_data in &mut new_process_data {
             // this is awkward: since AppsContext is the only object around that knows what GPUs have combined media
             // engines, it is here where we have to manipulate the GpuClientSnapshots objects with PciSlots of those GPUs
@@ -1101,7 +1105,7 @@ impl AppsContext {
 mod tests {
     use super::*;
     use process_data::gpu_usage::{
-        GpuClientId, GpuClientSnapshot, GpuClientSnapshots, GpuDriverStats,
+        EngineCycles, EngineNs, GpuClientId, GpuClientSnapshot, GpuClientSnapshots, GpuDriverStats,
     };
     use process_data::units::IntegerPercentage;
 
@@ -1145,12 +1149,9 @@ mod tests {
                 GpuClientId::Drm(id),
                 GpuClientSnapshot {
                     driver_stats: GpuDriverStats::XeStats {
-                        gfx_cycles: busy,
-                        gfx_total_cycles: total,
-                        compute_cycles: 0,
-                        compute_total_cycles: 0,
-                        video_cycles: 0,
-                        video_total_cycles: 0,
+                        render: Some(EngineCycles::new(busy, total, 1)),
+                        compute: None,
+                        video: None,
                         mem_bytes,
                         vram_bytes: None,
                     },
@@ -1180,6 +1181,7 @@ mod tests {
             xe_process(101, gpu, &[(42, 1000, 10000, mem, 1000)]),
             xe_process(102, gpu, &[(42, 1040, 10040, mem, 1040)]),
         ]);
+        // First tick still reports deduplicated memory even before utilization has a baseline.
         assert_eq!(ctx.get_app(&None).unwrap().gpu_mem_usage(&ctx), mem);
         assert_eq!(ctx.get_process(101).unwrap().gpu_mem_usage(&ctx), mem);
 
@@ -1313,5 +1315,123 @@ mod tests {
         assert_approx(mixed_app.gfx, 0.80);
         assert_approx(mixed_app.enc, 0.25);
         assert_approx(mixed_app.dec, 0.50);
+    }
+
+    #[test]
+    fn shared_xe_client_prefers_valid_cycles_over_earlier_omitted_sample_in_same_tick() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut ctx = test_context(Vec::new());
+
+        ctx.refresh(vec![
+            xe_process(501, gpu, &[(15, 1000, 10000, 4096, 1000)]),
+            xe_process(502, gpu, &[(15, 1000, 10000, 4096, 1000)]),
+        ]);
+
+        // Tick 2: Process 501 sees omitted Xe cycles, while Process 502 sharing the
+        // same DRM FD observes valid updated cycles (1060, 10100) -> 60%.
+        let mut omitted = GpuClientSnapshots::default();
+        omitted.clients.insert(
+            GpuClientId::Drm(15),
+            GpuClientSnapshot {
+                driver_stats: GpuDriverStats::XeStats {
+                    render: None,
+                    compute: None,
+                    video: None,
+                    mem_bytes: 4096,
+                    vram_bytes: None,
+                },
+                timestamp_ns: 2000 * MS,
+            },
+        );
+        ctx.refresh(vec![
+            ProcessData {
+                pid: 501,
+                comm: "proc-501".to_string(),
+                gpu_usage_stats: BTreeMap::from([(gpu, omitted)]),
+                ..Default::default()
+            },
+            xe_process(502, gpu, &[(15, 1060, 10100, 4096, 2005)]),
+        ]);
+
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.6);
+        assert_approx(ctx.get_process(501).unwrap().gpu_fractions(&ctx).gfx, 0.6);
+        assert_approx(ctx.get_process(502).unwrap().gpu_fractions(&ctx).gfx, 0.6);
+    }
+
+    #[test]
+    fn amd_combined_media_engine_combines_at_fraction_level_in_apps_context() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut ctx = test_context(vec![gpu]);
+
+        let make_proc = |enc_ns, dec_ns, ts_ms| {
+            let mut snapshots = GpuClientSnapshots::default();
+            snapshots.clients.insert(
+                GpuClientId::Drm(5),
+                GpuClientSnapshot {
+                    driver_stats: GpuDriverStats::AmdgpuStats {
+                        gfx: EngineNs::default(),
+                        compute: EngineNs::default(),
+                        enc: EngineNs::new(enc_ns, 1),
+                        dec: EngineNs::new(dec_ns, 1),
+                        combined_media: false,
+                        mem_bytes: 0,
+                        vram_bytes: None,
+                    },
+                    timestamp_ns: ts_ms * MS,
+                },
+            );
+            ProcessData {
+                pid: 301,
+                comm: "ffmpeg".to_string(),
+                gpu_usage_stats: BTreeMap::from([(gpu, snapshots)]),
+                ..Default::default()
+            }
+        };
+
+        ctx.refresh(vec![make_proc(1_000_000_000, 200_000_000, 1000)]);
+        ctx.refresh(vec![make_proc(1_000_000_000, 700_000_000, 2000)]);
+
+        let gpu_fracs = ctx.gpu_fractions(gpu);
+        assert_approx(gpu_fracs.enc, 0.5);
+        assert_approx(gpu_fracs.dec, 0.5);
+        let proc_fracs = ctx.get_process(301).unwrap().gpu_fractions(&ctx);
+        assert_approx(proc_fracs.enc, 0.5);
+        assert_approx(proc_fracs.dec, 0.5);
+    }
+
+    #[test]
+    fn xe_missing_cycles_recover_accurately_across_apps_context_refreshes() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut ctx = test_context(Vec::new());
+
+        ctx.refresh(vec![xe_process(401, gpu, &[(9, 1000, 10000, 4096, 1000)])]);
+
+        // Tick 2: Xe omitted cycle counters while keeping the client alive.
+        let mut omitted = GpuClientSnapshots::default();
+        omitted.clients.insert(
+            GpuClientId::Drm(9),
+            GpuClientSnapshot {
+                driver_stats: GpuDriverStats::XeStats {
+                    render: None,
+                    compute: None,
+                    video: None,
+                    mem_bytes: 4096,
+                    vram_bytes: None,
+                },
+                timestamp_ns: 2000 * MS,
+            },
+        );
+        ctx.refresh(vec![ProcessData {
+            pid: 401,
+            comm: "game".to_string(),
+            gpu_usage_stats: BTreeMap::from([(gpu, omitted)]),
+            ..Default::default()
+        }]);
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.0);
+
+        // Tick 3: Cycles return at (1080, 10200) -> (1080 - 1000) / (10200 - 10000) = 40%.
+        ctx.refresh(vec![xe_process(401, gpu, &[(9, 1080, 10200, 4096, 3000)])]);
+        assert_approx(ctx.gpu_fractions(gpu).gfx, 0.4);
+        assert_approx(ctx.get_process(401).unwrap().gpu_fractions(&ctx).gfx, 0.4);
     }
 }
