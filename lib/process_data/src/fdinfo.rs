@@ -687,7 +687,6 @@ fn record_parsed_fdinfo(
                 compute: EngineNs::new(parsed.engine_compute_ns, parsed.cap_compute),
                 enc: EngineNs::new(parsed.engine_enc_ns, parsed.cap_enc),
                 dec: EngineNs::new(parsed.engine_dec_ns, parsed.cap_dec),
-                combined_media: false,
                 mem_bytes: vram.unwrap_or(0).saturating_add(gtt),
                 vram_bytes: vram,
             })

@@ -186,7 +186,6 @@ enum AppAssociation {
 pub struct AppsContext {
     apps: HashMap<Option<String>, App>,
     processes: HashMap<i32, Process>,
-    gpus_with_combined_media_engine: Vec<GpuIdentifier>,
     gpu_usage: GpuUsageTable,
     deferred: HashMap<i32, DeferredAppFuture>,
 }
@@ -648,8 +647,7 @@ impl AppsContext {
         Self {
             apps,
             processes: HashMap::new(),
-            gpus_with_combined_media_engine,
-            gpu_usage: GpuUsageTable::default(),
+            gpu_usage: GpuUsageTable::new(gpus_with_combined_media_engine),
             deferred: HashMap::new(),
         }
     }
@@ -942,8 +940,7 @@ impl AppsContext {
 
         let mut updated_processes = HashSet::new();
 
-        self.gpu_usage
-            .merge_tick(&mut new_process_data, &self.gpus_with_combined_media_engine);
+        self.gpu_usage.merge_tick(&new_process_data);
 
         for process_data in new_process_data {
             trace!("Refreshing process {}…", process_data.pid);
@@ -1071,8 +1068,7 @@ mod tests {
         AppsContext {
             apps,
             processes: HashMap::new(),
-            gpus_with_combined_media_engine,
-            gpu_usage: GpuUsageTable::default(),
+            gpu_usage: GpuUsageTable::new(gpus_with_combined_media_engine),
             deferred: HashMap::new(),
         }
     }
@@ -1312,7 +1308,6 @@ mod tests {
                         compute: EngineNs::default(),
                         enc: EngineNs::new(enc_ns, 1),
                         dec: EngineNs::new(dec_ns, 1),
-                        combined_media: false,
                         mem_bytes: 0,
                         vram_bytes: None,
                     },

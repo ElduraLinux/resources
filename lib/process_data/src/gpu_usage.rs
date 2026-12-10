@@ -1,7 +1,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Display;
 
-use log::trace;
 use serde::{Deserialize, Serialize};
 
 use crate::ProcessData;
@@ -219,12 +218,6 @@ impl GpuClientSnapshots {
         }
     }
 
-    pub fn combine_media_engines(&mut self) {
-        for sample in self.clients.values_mut() {
-            sample.driver_stats.combine_media_engines();
-        }
-    }
-
     /// Usage of all clients of this GPU, relative to `old`.
     #[must_use]
     pub fn fractions(&self, old: &Self) -> GpuFractions {
@@ -235,7 +228,7 @@ impl GpuClientSnapshots {
             }
         }
 
-        totals.into_gpu_fractions()
+        totals.into_gpu_fractions(false)
     }
 
     /// Total GPU memory across this GPU's distinct clients (duplicate FDs for the
@@ -313,7 +306,6 @@ struct EngineFractions {
     compute: f32,
     enc: f32,
     dec: f32,
-    combine_media: bool,
 }
 
 impl EngineFractions {
@@ -322,15 +314,14 @@ impl EngineFractions {
         self.compute += other.compute;
         self.enc += other.enc;
         self.dec += other.dec;
-        self.combine_media |= other.combine_media;
     }
 
-    fn into_gpu_fractions(self) -> GpuFractions {
+    fn into_gpu_fractions(self, combine_media: bool) -> GpuFractions {
         let render = self.render.clamp(0.0, 1.0);
         let compute = self.compute.clamp(0.0, 1.0);
         let mut enc = self.enc.clamp(0.0, 1.0);
         let mut dec = self.dec.clamp(0.0, 1.0);
-        if self.combine_media {
+        if combine_media {
             let media = enc.max(dec);
             enc = media;
             dec = media;
@@ -364,7 +355,6 @@ fn client_fractions(
             compute: 0.0,
             enc: enc_percentage.fraction(),
             dec: dec_percentage.fraction(),
-            combine_media: false,
         });
     }
 
@@ -381,7 +371,6 @@ fn client_fractions(
                 compute: new_compute,
                 enc: new_enc,
                 dec: new_dec,
-                combined_media,
                 ..
             },
             GpuDriverStats::AmdgpuStats {
@@ -396,7 +385,6 @@ fn client_fractions(
             compute: new_compute.fraction(*old_compute, elapsed_ns),
             enc: new_enc.fraction(*old_enc, elapsed_ns),
             dec: new_dec.fraction(*old_dec, elapsed_ns),
-            combine_media: *combined_media,
         },
         (
             GpuDriverStats::I915Stats {
@@ -419,7 +407,6 @@ fn client_fractions(
                 // Resources treats Intel media engines as combined encode/decode.
                 enc: video,
                 dec: video,
-                combine_media: false,
             }
         }
         (
@@ -464,7 +451,6 @@ fn client_fractions(
                 // Resources treats Intel Xe media engines as combined encode/decode.
                 enc: video,
                 dec: video,
-                combine_media: false,
             }
         }
         _ => return None,
@@ -477,13 +463,20 @@ fn client_fractions(
 pub struct GpuUsageAccumulator {
     seen: HashSet<(GpuIdentifier, GpuClientId)>,
     engines: BTreeMap<GpuIdentifier, EngineFractions>,
+    combined_media: HashSet<GpuIdentifier>,
     mem_bytes: u64,
 }
 
 impl GpuUsageAccumulator {
-    pub fn add(&mut self, gpu: GpuIdentifier, new: &GpuClientSnapshots, old: &GpuClientSnapshots) {
+    pub fn add(
+        &mut self,
+        gpu: GpuIdentifier,
+        new: &GpuClientSnapshots,
+        old: &GpuClientSnapshots,
+        combine_media: bool,
+    ) {
         for (id, sample) in &new.clients {
-            self.add_client(gpu, *id, sample, old.clients.get(id));
+            self.add_client(gpu, *id, sample, old.clients.get(id), combine_media);
         }
     }
 
@@ -493,9 +486,13 @@ impl GpuUsageAccumulator {
         id: GpuClientId,
         sample: &GpuClientSnapshot,
         previous: Option<&GpuClientSnapshot>,
+        combine_media: bool,
     ) {
         if !self.seen.insert((gpu, id)) {
             return; // Shared file descriptors are reported by several processes.
+        }
+        if combine_media {
+            self.combined_media.insert(gpu);
         }
         if let Some(mem) = sample.driver_stats.mem() {
             self.mem_bytes = self.mem_bytes.saturating_add(mem);
@@ -508,8 +505,8 @@ impl GpuUsageAccumulator {
     #[must_use]
     pub fn fractions(&self) -> GpuFractions {
         let mut result = GpuFractions::default();
-        for engines in self.engines.values() {
-            let gpu_fractions = engines.into_gpu_fractions();
+        for (gpu, engines) in &self.engines {
+            let gpu_fractions = engines.into_gpu_fractions(self.combined_media.contains(gpu));
             result.gfx += gpu_fractions.gfx;
             result.enc += gpu_fractions.enc;
             result.dec += gpu_fractions.dec;
@@ -535,22 +532,28 @@ impl GpuUsageAccumulator {
 pub struct GpuUsageTable {
     current: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
     last: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+    combined_media: Vec<GpuIdentifier>,
 }
 
 impl GpuUsageTable {
-    pub fn merge_tick(&mut self, data: &mut [ProcessData], combined_media: &[GpuIdentifier]) {
+    #[must_use]
+    pub fn new(combined_media: Vec<GpuIdentifier>) -> Self {
+        Self {
+            current: BTreeMap::new(),
+            last: BTreeMap::new(),
+            combined_media,
+        }
+    }
+
+    fn is_combined_media(&self, gpu: GpuIdentifier) -> bool {
+        self.combined_media.contains(&gpu)
+    }
+
+    pub fn merge_tick(&mut self, data: &[ProcessData]) {
         let mut current: BTreeMap<GpuIdentifier, GpuClientSnapshots> = BTreeMap::new();
 
-        for process_data in data.iter_mut() {
-            for (gpu, stats) in &mut process_data.gpu_usage_stats {
-                if combined_media.contains(gpu) {
-                    trace!(
-                        "Manually adjusting GPU stats of {} for {gpu} due to combined media engine",
-                        process_data.pid
-                    );
-                    stats.combine_media_engines();
-                }
-
+        for process_data in data {
+            for (gpu, stats) in &process_data.gpu_usage_stats {
                 let gpu_entry = current.entry(*gpu).or_default();
                 for (&client_id, &sample) in &stats.clients {
                     gpu_entry.merge_observation(client_id, sample);
@@ -575,7 +578,13 @@ impl GpuUsageTable {
         };
         let empty = GpuClientSnapshots::default();
         let last = self.last.get(&gpu).unwrap_or(&empty);
-        current.fractions(last).clamped()
+        let mut fractions = current.fractions(last).clamped();
+        if self.is_combined_media(gpu) {
+            let media = fractions.enc.max(fractions.dec);
+            fractions.enc = media;
+            fractions.dec = media;
+        }
+        fractions
     }
 
     pub fn accumulate(
@@ -587,11 +596,12 @@ impl GpuUsageTable {
             let Some(current) = self.current.get(gpu) else {
                 continue;
             };
+            let combine_media = self.is_combined_media(*gpu);
             let last = self.last.get(gpu);
             for client_id in snapshots.clients.keys() {
                 if let Some(new) = current.clients.get(client_id) {
                     let old = last.and_then(|gpu_old| gpu_old.clients.get(client_id));
-                    usage.add_client(*gpu, *client_id, new, old);
+                    usage.add_client(*gpu, *client_id, new, old, combine_media);
                 }
             }
         }
@@ -613,7 +623,6 @@ pub enum GpuDriverStats {
         compute: EngineNs,
         enc: EngineNs,
         dec: EngineNs,
-        combined_media: bool,
         mem_bytes: u64,
         vram_bytes: Option<u64>,
     },
@@ -802,12 +811,6 @@ impl GpuDriverStats {
                 retain_cycles_high_water(video, *old_video);
             }
             _ => {}
-        }
-    }
-
-    fn combine_media_engines(&mut self) {
-        if let Self::AmdgpuStats { combined_media, .. } = self {
-            *combined_media = true;
         }
     }
 }
@@ -1104,8 +1107,8 @@ mod tests {
         assert_fraction(new.fractions(&old).gfx, 1.0);
 
         let mut acc = GpuUsageAccumulator::default();
-        acc.add(GpuIdentifier::Enumerator(0), &new, &old);
-        acc.add(GpuIdentifier::Enumerator(1), &new, &old);
+        acc.add(GpuIdentifier::Enumerator(0), &new, &old, false);
+        acc.add(GpuIdentifier::Enumerator(1), &new, &old, false);
         assert_fraction(acc.fractions().gfx, 2.0);
         assert_fraction(acc.fractions().clamped().gfx, 1.0);
     }
@@ -1115,10 +1118,10 @@ mod tests {
         let old = samples(&[(1, xe(0, 0, 100))], 0);
         let new = samples(&[(1, xe(60, 0, 200))], 1000);
         let mut usage = GpuUsageAccumulator::default();
-        usage.add(GpuIdentifier::Enumerator(0), &new, &old);
-        usage.add(GpuIdentifier::Enumerator(0), &new, &old);
+        usage.add(GpuIdentifier::Enumerator(0), &new, &old, false);
+        usage.add(GpuIdentifier::Enumerator(0), &new, &old, false);
         assert_fraction(usage.fractions().gfx, 0.6);
-        usage.add(GpuIdentifier::Enumerator(1), &new, &old);
+        usage.add(GpuIdentifier::Enumerator(1), &new, &old, false);
         assert_fraction(usage.fractions().gfx, 1.2);
     }
 
@@ -1129,8 +1132,8 @@ mod tests {
         let old_b = samples(&[(2, xe(0, 0, 100))], 0);
         let new_b = samples(&[(2, xe(0, 60, 200))], 1000);
         let mut usage = GpuUsageAccumulator::default();
-        usage.add(GpuIdentifier::default(), &new_a, &old_a);
-        usage.add(GpuIdentifier::default(), &new_b, &old_b);
+        usage.add(GpuIdentifier::default(), &new_a, &old_a, false);
+        usage.add(GpuIdentifier::default(), &new_b, &old_b, false);
         assert_fraction(usage.fractions().gfx, 0.6);
     }
 
@@ -1190,28 +1193,27 @@ mod tests {
             compute: EngineNs::default(),
             enc: EngineNs::new(enc_ns, enc_cap),
             dec: EngineNs::new(dec_ns, dec_cap),
-            combined_media: false,
             mem_bytes: 0,
             vram_bytes: None,
         };
-        let mut old = samples(
+        let old = samples(
             &[
                 (1, stats(1_000_000_000, 2, 200_000_000, 1)),
                 (2, stats(0, 2, 0, 2)),
             ],
             1000,
         );
-        let mut new = samples(
+        let new = samples(
             &[
                 (1, stats(1_000_000_000, 2, 700_000_000, 1)),
                 (2, stats(600_000_000, 2, 0, 2)),
             ],
             2000,
         );
-        old.combine_media_engines();
-        new.combine_media_engines();
-        assert_fraction(new.fractions(&old).enc, 0.5);
-        assert_fraction(new.fractions(&old).dec, 0.5);
+        let mut usage = GpuUsageAccumulator::default();
+        usage.add(GpuIdentifier::Enumerator(0), &new, &old, true);
+        assert_fraction(usage.fractions().enc, 0.5);
+        assert_fraction(usage.fractions().dec, 0.5);
     }
 
     #[test]
@@ -1312,8 +1314,8 @@ mod tests {
         assert_fraction(drm_fracs.dec, 0.0);
 
         let mut acc = GpuUsageAccumulator::default();
-        acc.add(GpuIdentifier::Enumerator(0), &nv_new, &empty);
-        acc.add(GpuIdentifier::Enumerator(1), &drm_new, &empty);
+        acc.add(GpuIdentifier::Enumerator(0), &nv_new, &empty, false);
+        acc.add(GpuIdentifier::Enumerator(1), &drm_new, &empty, false);
         let acc_fracs = acc.fractions();
         assert_fraction(acc_fracs.gfx, 0.80);
         assert_fraction(acc_fracs.enc, 0.25);
@@ -1326,12 +1328,14 @@ mod tests {
             GpuClientId::Process(42),
             &nv_snap,
             None,
+            false,
         );
         direct_acc.add_client(
             GpuIdentifier::Enumerator(1),
             GpuClientId::Drm(7),
             &drm_new.clients[&GpuClientId::Drm(7)],
             None,
+            false,
         );
         let direct_fracs = direct_acc.fractions();
         assert_fraction(direct_fracs.gfx, 0.80);
@@ -1383,7 +1387,6 @@ mod tests {
             compute: EngineNs::default(),
             enc: EngineNs::new(enc_ns, 1),
             dec: EngineNs::new(dec_ns, 1),
-            combined_media: false,
             mem_bytes: 0,
             vram_bytes: None,
         }
@@ -1394,11 +1397,11 @@ mod tests {
         let gpu = GpuIdentifier::Enumerator(0);
         let mut table = GpuUsageTable::default();
 
-        let mut tick1 = vec![
+        let tick1 = vec![
             table_process(1, gpu, &[(7, xe_client(100, 1000, 4096, Some(128)), 1000)]),
             table_process(2, gpu, &[(7, xe_client(120, 1000, 4096, Some(128)), 1000)]),
         ];
-        table.merge_tick(&mut tick1, &[]);
+        table.merge_tick(&tick1);
 
         assert_fraction(table.fractions(gpu).gfx, 0.0);
         assert_eq!(table.vram(gpu), 128);
@@ -1408,54 +1411,52 @@ mod tests {
         assert_eq!(usage.mem_bytes(), 4096);
         assert_fraction(usage.fractions().gfx, 0.0);
 
-        let mut tick2 = vec![
+        let tick2 = vec![
             table_process(1, gpu, &[(7, xe_client(600, 2000, 4096, Some(128)), 2000)]),
             table_process(2, gpu, &[(7, xe_client(600, 2000, 4096, Some(128)), 2000)]),
         ];
-        table.merge_tick(&mut tick2, &[]);
+        table.merge_tick(&tick2);
         assert_fraction(table.fractions(gpu).gfx, 0.5);
         let mut usage = GpuUsageAccumulator::default();
         table.accumulate(&tick2[0].gpu_usage_stats, &mut usage);
         table.accumulate(&tick2[1].gpu_usage_stats, &mut usage);
         assert_eq!(usage.mem_bytes(), 4096);
 
-        let mut tick3 = vec![table_process(
+        let tick3 = vec![table_process(
             1,
             gpu,
             &[(7, xe_client(500, 3000, 4096, Some(128)), 3000)],
         )];
-        table.merge_tick(&mut tick3, &[]);
+        table.merge_tick(&tick3);
         assert_fraction(table.fractions(gpu).gfx, 0.0);
     }
 
     #[test]
-    fn table_forwards_combined_media_flag_to_fraction_aggregation() {
+    fn table_combines_media_only_for_listed_gpus() {
         let gpu = GpuIdentifier::Enumerator(0);
-        let mut table = GpuUsageTable::default();
-
-        let mut tick1 = vec![table_process(
+        let tick1 = vec![table_process(
             1,
             gpu,
             &[(5, amd_client(1_000_000_000, 200_000_000), 1000)],
         )];
-        table.merge_tick(&mut tick1, &[gpu]);
-        assert!(matches!(
-            tick1[0].gpu_usage_stats[&gpu].clients[&GpuClientId::Drm(5)].driver_stats,
-            GpuDriverStats::AmdgpuStats {
-                combined_media: true,
-                ..
-            }
-        ));
-
-        let mut tick2 = vec![table_process(
+        let tick2 = vec![table_process(
             1,
             gpu,
             &[(5, amd_client(1_000_000_000, 700_000_000), 2000)],
         )];
-        table.merge_tick(&mut tick2, &[gpu]);
 
-        let fractions = table.fractions(gpu);
+        let mut combined = GpuUsageTable::new(vec![gpu]);
+        combined.merge_tick(&tick1);
+        combined.merge_tick(&tick2);
+        let fractions = combined.fractions(gpu);
         assert_fraction(fractions.enc, 0.5);
+        assert_fraction(fractions.dec, 0.5);
+
+        let mut plain = GpuUsageTable::default();
+        plain.merge_tick(&tick1);
+        plain.merge_tick(&tick2);
+        let fractions = plain.fractions(gpu);
+        assert_fraction(fractions.enc, 0.0);
         assert_fraction(fractions.dec, 0.5);
     }
 }
