@@ -1,5 +1,5 @@
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{HashMap, HashSet},
     path::{Path, PathBuf},
     sync::LazyLock,
     time::Instant,
@@ -17,9 +17,7 @@ use lazy_regex::{Lazy, Regex, lazy_regex};
 use log::{debug, info, trace};
 use process_data::{
     Containerization, ProcessData,
-    gpu_usage::{
-        GpuClientSnapshots, GpuFractions, GpuIdentifier, GpuUsageAccumulator, GpuUsageSummary,
-    },
+    gpu_usage::{GpuFractions, GpuIdentifier, GpuUsageAccumulator, GpuUsageSummary, GpuUsageTable},
     pci_slot::PciSlot,
 };
 
@@ -189,8 +187,7 @@ pub struct AppsContext {
     apps: HashMap<Option<String>, App>,
     processes: HashMap<i32, Process>,
     gpus_with_combined_media_engine: Vec<GpuIdentifier>,
-    gpu_client_snapshots: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
-    gpu_client_snapshots_last: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+    gpu_usage: GpuUsageTable,
     deferred: HashMap<i32, DeferredAppFuture>,
 }
 
@@ -652,8 +649,7 @@ impl AppsContext {
             apps,
             processes: HashMap::new(),
             gpus_with_combined_media_engine,
-            gpu_client_snapshots: BTreeMap::new(),
-            gpu_client_snapshots_last: BTreeMap::new(),
+            gpu_usage: GpuUsageTable::default(),
             deferred: HashMap::new(),
         }
     }
@@ -663,31 +659,13 @@ impl AppsContext {
         process: &Process,
         usage: &mut GpuUsageAccumulator,
     ) {
-        for (gpu, snapshots) in &process.data.gpu_usage_stats {
-            let Some(current_gpu) = self.gpu_client_snapshots.get(gpu) else {
-                continue;
-            };
-            let previous_gpu = self.gpu_client_snapshots_last.get(gpu);
-            for client_id in snapshots.clients.keys() {
-                if let Some(new) = current_gpu.clients.get(client_id) {
-                    let old = previous_gpu.and_then(|gpu_old| gpu_old.clients.get(client_id));
-                    usage.add_client(*gpu, *client_id, new, old);
-                }
-            }
-        }
+        self.gpu_usage
+            .accumulate(&process.data.gpu_usage_stats, usage);
     }
 
     #[must_use]
     pub fn gpu_fractions(&self, gpu_identifier: GpuIdentifier) -> GpuFractions {
-        let Some(new) = self.gpu_client_snapshots.get(&gpu_identifier) else {
-            return GpuFractions::default();
-        };
-        let empty = GpuClientSnapshots::default();
-        let old = self
-            .gpu_client_snapshots_last
-            .get(&gpu_identifier)
-            .unwrap_or(&empty);
-        new.fractions(old).clamped()
+        self.gpu_usage.fractions(gpu_identifier)
     }
 
     pub fn gpu_fraction(&self, gpu_identifier: GpuIdentifier) -> f32 {
@@ -745,9 +723,7 @@ impl AppsContext {
     }
 
     pub fn vram_usage(&self, gpu_identifier: GpuIdentifier) -> u64 {
-        self.gpu_client_snapshots
-            .get(&gpu_identifier)
-            .map_or(0, GpuClientSnapshots::vram_usage)
+        self.gpu_usage.vram(gpu_identifier)
     }
 
     fn app_associated_with_process(&self, process: &Process) -> AppAssociation {
@@ -965,43 +941,9 @@ impl AppsContext {
         }
 
         let mut updated_processes = HashSet::new();
-        let previous_client_snapshots = std::mem::take(&mut self.gpu_client_snapshots);
-        let mut current_client_snapshots: BTreeMap<GpuIdentifier, GpuClientSnapshots> =
-            BTreeMap::new();
 
-        // Pass 1: merge all same-tick observations per `(gpu, client_id)` into the
-        // canonical global client table before applying previous-tick high-water
-        // retention, so a transiently incomplete Xe sample on one process cannot
-        // shadow a complete observation from another process sharing the same FD.
-        for process_data in &mut new_process_data {
-            // this is awkward: since AppsContext is the only object around that knows what GPUs have combined media
-            // engines, it is here where we have to manipulate the GpuClientSnapshots objects with PciSlots of those GPUs
-            // whose media engine is combined (i.e. no discrimination between enc and dec stats)
-            process_data
-                .gpu_usage_stats
-                .iter_mut()
-                .filter(|(pci_slot, _)| self.gpus_with_combined_media_engine.contains(pci_slot))
-                .for_each(|(pci_slot, stats)| {
-                    trace!(
-                        "Manually adjusting GPU stats of {} for {pci_slot} due to combined media engine",
-                        process_data.pid
-                    );
-                    stats.combine_media_engines();
-                });
-
-            for (gpu, stats) in &process_data.gpu_usage_stats {
-                let gpu_entry = current_client_snapshots.entry(*gpu).or_default();
-                for (&client_id, &sample) in &stats.clients {
-                    gpu_entry.merge_observation(client_id, sample);
-                }
-            }
-        }
-
-        for (gpu, current) in &mut current_client_snapshots {
-            if let Some(previous) = previous_client_snapshots.get(gpu) {
-                current.retain_busy_high_water(previous);
-            }
-        }
+        self.gpu_usage
+            .merge_tick(&mut new_process_data, &self.gpus_with_combined_media_engine);
 
         for process_data in new_process_data {
             trace!("Refreshing process {}…", process_data.pid);
@@ -1043,9 +985,6 @@ impl AppsContext {
                 self.processes.insert(pid, new_process);
             }
         }
-
-        self.gpu_client_snapshots_last = previous_client_snapshots;
-        self.gpu_client_snapshots = current_client_snapshots;
 
         // collect the I/O stats for died app processes so an app doesn't suddenly have less total disk I/O
         self.apps.values_mut().for_each(|app| {
@@ -1108,6 +1047,7 @@ mod tests {
         EngineCycles, EngineNs, GpuClientId, GpuClientSnapshot, GpuClientSnapshots, GpuDriverStats,
     };
     use process_data::units::IntegerPercentage;
+    use std::collections::BTreeMap;
 
     const MS: u64 = 1_000_000;
 
@@ -1132,8 +1072,7 @@ mod tests {
             apps,
             processes: HashMap::new(),
             gpus_with_combined_media_engine,
-            gpu_client_snapshots: BTreeMap::new(),
-            gpu_client_snapshots_last: BTreeMap::new(),
+            gpu_usage: GpuUsageTable::default(),
             deferred: HashMap::new(),
         }
     }

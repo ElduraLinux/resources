@@ -1,8 +1,10 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Display;
 
+use log::trace;
 use serde::{Deserialize, Serialize};
 
+use crate::ProcessData;
 use crate::pci_slot::PciSlot;
 use crate::units::{IntegerPercentage, cycles_delta_to_usage_fraction, ns_delta_to_usage_fraction};
 use crate::util::monotonic_as_nanos;
@@ -526,6 +528,80 @@ impl GpuUsageAccumulator {
             fractions: self.fractions().clamped(),
             mem_bytes: self.mem_bytes,
         }
+    }
+}
+
+#[derive(Debug, Default, Clone)]
+pub struct GpuUsageTable {
+    current: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+    last: BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+}
+
+impl GpuUsageTable {
+    pub fn merge_tick(&mut self, data: &mut [ProcessData], combined_media: &[GpuIdentifier]) {
+        let mut current: BTreeMap<GpuIdentifier, GpuClientSnapshots> = BTreeMap::new();
+
+        for process_data in data.iter_mut() {
+            for (gpu, stats) in &mut process_data.gpu_usage_stats {
+                if combined_media.contains(gpu) {
+                    trace!(
+                        "Manually adjusting GPU stats of {} for {gpu} due to combined media engine",
+                        process_data.pid
+                    );
+                    stats.combine_media_engines();
+                }
+
+                let gpu_entry = current.entry(*gpu).or_default();
+                for (&client_id, &sample) in &stats.clients {
+                    gpu_entry.merge_observation(client_id, sample);
+                }
+            }
+        }
+
+        for (gpu, entry) in &mut current {
+            if let Some(previous) = self.current.get(gpu) {
+                entry.retain_busy_high_water(previous);
+            }
+        }
+
+        self.last = std::mem::take(&mut self.current);
+        self.current = current;
+    }
+
+    #[must_use]
+    pub fn fractions(&self, gpu: GpuIdentifier) -> GpuFractions {
+        let Some(current) = self.current.get(&gpu) else {
+            return GpuFractions::default();
+        };
+        let empty = GpuClientSnapshots::default();
+        let last = self.last.get(&gpu).unwrap_or(&empty);
+        current.fractions(last).clamped()
+    }
+
+    pub fn accumulate(
+        &self,
+        gpu_stats: &BTreeMap<GpuIdentifier, GpuClientSnapshots>,
+        usage: &mut GpuUsageAccumulator,
+    ) {
+        for (gpu, snapshots) in gpu_stats {
+            let Some(current) = self.current.get(gpu) else {
+                continue;
+            };
+            let last = self.last.get(gpu);
+            for client_id in snapshots.clients.keys() {
+                if let Some(new) = current.clients.get(client_id) {
+                    let old = last.and_then(|gpu_old| gpu_old.clients.get(client_id));
+                    usage.add_client(*gpu, *client_id, new, old);
+                }
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn vram(&self, gpu: GpuIdentifier) -> u64 {
+        self.current
+            .get(&gpu)
+            .map_or(0, GpuClientSnapshots::vram_usage)
     }
 }
 
@@ -1261,5 +1337,125 @@ mod tests {
         assert_fraction(direct_fracs.gfx, 0.80);
         assert_fraction(direct_fracs.enc, 0.25);
         assert_fraction(direct_fracs.dec, 0.50);
+    }
+
+    fn table_process(
+        pid: libc::pid_t,
+        gpu: GpuIdentifier,
+        clients: &[(u64, GpuDriverStats, u64)],
+    ) -> ProcessData {
+        let mut snapshots = GpuClientSnapshots::default();
+        for &(id, driver_stats, timestamp_ms) in clients {
+            snapshots.clients.insert(
+                GpuClientId::Drm(id),
+                GpuClientSnapshot {
+                    driver_stats,
+                    timestamp_ns: timestamp_ms * MS,
+                },
+            );
+        }
+        ProcessData {
+            pid,
+            comm: format!("proc-{pid}"),
+            gpu_usage_stats: BTreeMap::from([(gpu, snapshots)]),
+            ..Default::default()
+        }
+    }
+
+    fn xe_client(
+        render: u64,
+        total: u64,
+        mem_bytes: u64,
+        vram_bytes: Option<u64>,
+    ) -> GpuDriverStats {
+        GpuDriverStats::XeStats {
+            render: Some(EngineCycles::new(render, total, 1)),
+            compute: None,
+            video: None,
+            mem_bytes,
+            vram_bytes,
+        }
+    }
+
+    fn amd_client(enc_ns: u64, dec_ns: u64) -> GpuDriverStats {
+        GpuDriverStats::AmdgpuStats {
+            gfx: EngineNs::default(),
+            compute: EngineNs::default(),
+            enc: EngineNs::new(enc_ns, 1),
+            dec: EngineNs::new(dec_ns, 1),
+            combined_media: false,
+            mem_bytes: 0,
+            vram_bytes: None,
+        }
+    }
+
+    #[test]
+    fn table_rolls_ticks_and_deduplicates_shared_clients() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut table = GpuUsageTable::default();
+
+        let mut tick1 = vec![
+            table_process(1, gpu, &[(7, xe_client(100, 1000, 4096, Some(128)), 1000)]),
+            table_process(2, gpu, &[(7, xe_client(120, 1000, 4096, Some(128)), 1000)]),
+        ];
+        table.merge_tick(&mut tick1, &[]);
+
+        assert_fraction(table.fractions(gpu).gfx, 0.0);
+        assert_eq!(table.vram(gpu), 128);
+        let mut usage = GpuUsageAccumulator::default();
+        table.accumulate(&tick1[0].gpu_usage_stats, &mut usage);
+        table.accumulate(&tick1[1].gpu_usage_stats, &mut usage);
+        assert_eq!(usage.mem_bytes(), 4096);
+        assert_fraction(usage.fractions().gfx, 0.0);
+
+        let mut tick2 = vec![
+            table_process(1, gpu, &[(7, xe_client(600, 2000, 4096, Some(128)), 2000)]),
+            table_process(2, gpu, &[(7, xe_client(600, 2000, 4096, Some(128)), 2000)]),
+        ];
+        table.merge_tick(&mut tick2, &[]);
+        assert_fraction(table.fractions(gpu).gfx, 0.5);
+        let mut usage = GpuUsageAccumulator::default();
+        table.accumulate(&tick2[0].gpu_usage_stats, &mut usage);
+        table.accumulate(&tick2[1].gpu_usage_stats, &mut usage);
+        assert_eq!(usage.mem_bytes(), 4096);
+
+        let mut tick3 = vec![table_process(
+            1,
+            gpu,
+            &[(7, xe_client(500, 3000, 4096, Some(128)), 3000)],
+        )];
+        table.merge_tick(&mut tick3, &[]);
+        assert_fraction(table.fractions(gpu).gfx, 0.0);
+    }
+
+    #[test]
+    fn table_forwards_combined_media_flag_to_fraction_aggregation() {
+        let gpu = GpuIdentifier::Enumerator(0);
+        let mut table = GpuUsageTable::default();
+
+        let mut tick1 = vec![table_process(
+            1,
+            gpu,
+            &[(5, amd_client(1_000_000_000, 200_000_000), 1000)],
+        )];
+        table.merge_tick(&mut tick1, &[gpu]);
+        assert!(matches!(
+            tick1[0].gpu_usage_stats[&gpu].clients[&GpuClientId::Drm(5)].driver_stats,
+            GpuDriverStats::AmdgpuStats {
+                combined_media: true,
+                ..
+            }
+        ));
+
+        let mut tick2 = vec![table_process(
+            1,
+            gpu,
+            &[(5, amd_client(1_000_000_000, 700_000_000), 2000)],
+        )];
+        table.merge_tick(&mut tick2, &[gpu]);
+
+        let fractions = table.fractions(gpu);
+        assert_fraction(fractions.enc, 0.5);
+        assert_fraction(fractions.dec, 0.5);
     }
 }
