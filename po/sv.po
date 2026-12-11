@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: resources main\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/Incubator/resources/issues/\n"
-"POT-Creation-Date: 2026-10-16 17:39+0000\n"
-"PO-Revision-Date: 2026-11-03 21:49+0100\n"
+"POT-Creation-Date: 2026-12-11 13:26+0000\n"
+"PO-Revision-Date: 2026-12-11 23:34+0100\n"
 "Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
@@ -18,24 +18,26 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.10\n"
 
-#: data/org.gnome.Resources.desktop.in.in:2 data/org.gnome.Resources.metainfo.xml.in.in:4 data/resources/ui/window.ui:22
-#: src/application.rs:284
+#: data/org.gnome.Resources.desktop.in.in:2
+#: data/org.gnome.Resources.metainfo.xml.in.in:4 data/resources/ui/window.ui:22
+#: src/application.rs:296
 msgid "Resources"
 msgstr "Resurser"
 
 #. Translators: The summary should be 35 characters or less according to Flathub appstream guidelines
-#: data/org.gnome.Resources.desktop.in.in:3 data/org.gnome.Resources.metainfo.xml.in.in:5
+#: data/org.gnome.Resources.desktop.in.in:3
+#: data/org.gnome.Resources.metainfo.xml.in.in:5
 msgid "Keep an eye on system resources"
 msgstr "Håll ett öga på systemresurser"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon! Also, do not include "Resources" and its translation itself in the keywords.
 #: data/org.gnome.Resources.desktop.in.in:9
-msgid "System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
-msgstr "System;Resurser;Övervaka;Processer;Användning;Uppgift;Hanterare;CPU;Processor;RAM;Minne;GPU;Prestanda;Ström;Batteri;"
+msgid "System;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
+msgstr "System;Övervaka;Processer;Användning;Uppgift;Hanterare;CPU;Processor;RAM;Minne;GPU;Prestanda;Ström;Batteri;"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:17
 msgid "Resources allows you to check the utilization of your system resources and control your running processes and apps."
-msgstr "Resurser låter dig kontrollera användandet av ditt system och styra dina körande processer och program."
+msgstr "Resurser låter dig kontrollera användandet av dina systemresurser och styra processer och program som körs."
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:20
 msgid "Resources supports monitoring the following components:"
@@ -45,22 +47,29 @@ msgstr "Resurser stöder övervakning av följande komponenter:"
 msgid "CPU"
 msgstr "Processor"
 
-#: data/org.gnome.Resources.metainfo.xml.in.in:25 data/resources/ui/dialogs/app_dialog.ui:82
-#: data/resources/ui/dialogs/process_dialog.ui:64 data/resources/ui/dialogs/settings_dialog.ui:118
-#: data/resources/ui/dialogs/settings_dialog.ui:210 data/resources/ui/window.ui:175 data/resources/ui/window.ui:182
-#: src/ui/pages/applications/mod.rs:427 src/ui/pages/memory.rs:166 src/ui/pages/memory.rs:252
-#: src/ui/pages/processes/mod.rs:532
+#: data/org.gnome.Resources.metainfo.xml.in.in:25
+#: data/resources/ui/dialogs/app_dialog.ui:82
+#: data/resources/ui/dialogs/process_dialog.ui:64
+#: data/resources/ui/dialogs/settings_dialog.ui:118
+#: data/resources/ui/dialogs/settings_dialog.ui:210
+#: data/resources/ui/window.ui:175 data/resources/ui/window.ui:182
+#: src/ui/pages/applications/mod.rs:417 src/ui/pages/memory.rs:166
+#: src/ui/pages/memory.rs:252 src/ui/pages/processes/mod.rs:503
 msgid "Memory"
 msgstr "Minne"
 
-#: data/org.gnome.Resources.metainfo.xml.in.in:26 data/resources/ui/dialogs/app_dialog.ui:140
-#: data/resources/ui/dialogs/process_dialog.ui:118 data/resources/ui/dialogs/settings_dialog.ui:148
-#: data/resources/ui/dialogs/settings_dialog.ui:240 src/ui/pages/applications/mod.rs:517 src/ui/pages/gpu.rs:124
-#: src/ui/pages/processes/mod.rs:628 src/ui/window.rs:473
+#: data/org.gnome.Resources.metainfo.xml.in.in:26
+#: data/resources/ui/dialogs/app_dialog.ui:140
+#: data/resources/ui/dialogs/process_dialog.ui:118
+#: data/resources/ui/dialogs/settings_dialog.ui:148
+#: data/resources/ui/dialogs/settings_dialog.ui:240
+#: src/ui/pages/applications/mod.rs:513 src/ui/pages/gpu.rs:124
+#: src/ui/pages/processes/mod.rs:599 src/ui/window.rs:487
 msgid "GPU"
 msgstr "GPU"
 
-#: data/org.gnome.Resources.metainfo.xml.in.in:27 data/resources/ui/dialogs/settings_dialog.ui:314
+#: data/org.gnome.Resources.metainfo.xml.in.in:27
+#: data/resources/ui/dialogs/settings_dialog.ui:314
 msgid "Network Interfaces"
 msgstr "Nätverksgränssnitt"
 
@@ -74,114 +83,139 @@ msgstr "Batterier"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:53
 msgid "Apps page in light theme"
-msgstr "Programsida i ljust tema"
+msgstr "Programsidan i ljust tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:57
 msgid "Processes page in dark theme"
-msgstr "Processida i mörkt tema"
+msgstr "Processidan i mörkt tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:61
 msgid "Processor page in light theme"
-msgstr "Processorsida i ljust tema"
+msgstr "Processorsidan i ljust tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:65
 msgid "Memory page in dark theme"
-msgstr "Minnessida i mörkt tema"
+msgstr "Minnessidan i mörkt tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:69
 msgid "GPU page in light theme"
-msgstr "GPU-sida i ljust tema"
+msgstr "GPU-sidan i ljust tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:73
 msgid "Drive page in dark theme"
-msgstr "Disksida i mörkt tema"
+msgstr "Disksidan i mörkt tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:77
 msgid "Network Interface page in light theme"
-msgstr "Nätverksgränssnittssida i ljust tema"
+msgstr "Nätverksgränssnittssidan i ljust tema"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:81
 msgid "Battery page in dark theme"
-msgstr "Batterisida i mörkt tema"
+msgstr "Batterisidan i mörkt tema"
 
 #: data/org.gnome.Resources.policy.in.in:9
 msgid "Control Process"
-msgstr "Styrprocess"
+msgstr "Styra processer"
 
 #: data/org.gnome.Resources.policy.in.in:10
 msgid "Authentication is required to control superuser’s or other users’ processes"
 msgstr "Autentisering krävs för att styra superanvändarens eller andra användares processer"
 
-#: data/resources/ui/dialogs/app_dialog.ui:7 data/resources/ui/pages/applications.ui:90
+#: data/resources/ui/dialogs/app_dialog.ui:7
+#: data/resources/ui/pages/applications.ui:90
 #: data/resources/ui/pages/applications.ui:92
 msgid "App Information"
 msgstr "Programinformation"
 
-#: data/resources/ui/dialogs/app_dialog.ui:70 data/resources/ui/dialogs/process_dialog.ui:48
-#: data/resources/ui/pages/battery.ui:22 data/resources/ui/pages/cpu.ui:37 data/resources/ui/pages/cpu.ui:50
-#: data/resources/ui/pages/drive.ui:22 data/resources/ui/pages/gpu.ui:22 data/resources/ui/pages/memory.ui:43
+#: data/resources/ui/dialogs/app_dialog.ui:70
+#: data/resources/ui/dialogs/process_dialog.ui:48
+#: data/resources/ui/pages/battery.ui:22 data/resources/ui/pages/cpu.ui:37
+#: data/resources/ui/pages/cpu.ui:50 data/resources/ui/pages/drive.ui:22
+#: data/resources/ui/pages/gpu.ui:22 data/resources/ui/pages/memory.ui:43
 #: data/resources/ui/pages/network.ui:22 data/resources/ui/pages/npu.ui:22
 msgid "Usage"
 msgstr "Användning"
 
-#: data/resources/ui/dialogs/app_dialog.ui:73 data/resources/ui/dialogs/process_dialog.ui:55
-#: data/resources/ui/dialogs/settings_dialog.ui:123 data/resources/ui/dialogs/settings_dialog.ui:215
-#: data/resources/ui/window.ui:144 data/resources/ui/window.ui:151 src/ui/pages/applications/mod.rs:441
-#: src/ui/pages/cpu.rs:131 src/ui/pages/processes/mod.rs:547 src/ui/window.rs:286
+#: data/resources/ui/dialogs/app_dialog.ui:73
+#: data/resources/ui/dialogs/process_dialog.ui:55
+#: data/resources/ui/dialogs/settings_dialog.ui:123
+#: data/resources/ui/dialogs/settings_dialog.ui:215
+#: data/resources/ui/window.ui:144 data/resources/ui/window.ui:151
+#: src/ui/pages/applications/mod.rs:432 src/ui/pages/cpu.rs:131
+#: src/ui/pages/processes/mod.rs:518 src/ui/window.rs:288
 msgid "Processor"
 msgstr "Processor"
 
-#: data/resources/ui/dialogs/app_dialog.ui:91 data/resources/ui/dialogs/process_dialog.ui:73
-#: data/resources/ui/dialogs/settings_dialog.ui:168 data/resources/ui/dialogs/settings_dialog.ui:280
-#: src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258 src/ui/pages/processes/mod.rs:756
+#: data/resources/ui/dialogs/app_dialog.ui:91
+#: data/resources/ui/dialogs/process_dialog.ui:73
+#: data/resources/ui/dialogs/settings_dialog.ui:168
+#: data/resources/ui/dialogs/settings_dialog.ui:280
+#: src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258
+#: src/ui/pages/processes/mod.rs:727
 msgid "Swap"
 msgstr "Växling"
 
-#: data/resources/ui/dialogs/app_dialog.ui:100 data/resources/ui/dialogs/process_dialog.ui:78
-#: data/resources/ui/dialogs/settings_dialog.ui:128 data/resources/ui/dialogs/settings_dialog.ui:220
-#: src/ui/pages/applications/mod.rs:461 src/ui/pages/processes/mod.rs:568
+#: data/resources/ui/dialogs/app_dialog.ui:100
+#: data/resources/ui/dialogs/process_dialog.ui:78
+#: data/resources/ui/dialogs/settings_dialog.ui:128
+#: data/resources/ui/dialogs/settings_dialog.ui:220
+#: src/ui/pages/applications/mod.rs:453 src/ui/pages/processes/mod.rs:539
 msgid "Drive Read"
-msgstr "Lästa för enhet"
+msgstr "Läshastighet för enhet"
 
-#: data/resources/ui/dialogs/app_dialog.ui:109 data/resources/ui/dialogs/process_dialog.ui:87
-#: data/resources/ui/dialogs/settings_dialog.ui:133 data/resources/ui/dialogs/settings_dialog.ui:225
-#: src/ui/pages/applications/mod.rs:475 src/ui/pages/processes/mod.rs:583
+#: data/resources/ui/dialogs/app_dialog.ui:109
+#: data/resources/ui/dialogs/process_dialog.ui:87
+#: data/resources/ui/dialogs/settings_dialog.ui:133
+#: data/resources/ui/dialogs/settings_dialog.ui:225
+#: src/ui/pages/applications/mod.rs:468 src/ui/pages/processes/mod.rs:554
 msgid "Drive Read Total"
-msgstr "Totalt lästa för enhet"
+msgstr "Totalt läst för enhet"
 
-#: data/resources/ui/dialogs/app_dialog.ui:118 data/resources/ui/dialogs/process_dialog.ui:96
-#: data/resources/ui/dialogs/settings_dialog.ui:138 data/resources/ui/dialogs/settings_dialog.ui:230
-#: src/ui/pages/applications/mod.rs:489 src/ui/pages/processes/mod.rs:598
+#: data/resources/ui/dialogs/app_dialog.ui:118
+#: data/resources/ui/dialogs/process_dialog.ui:96
+#: data/resources/ui/dialogs/settings_dialog.ui:138
+#: data/resources/ui/dialogs/settings_dialog.ui:230
+#: src/ui/pages/applications/mod.rs:483 src/ui/pages/processes/mod.rs:569
 msgid "Drive Write"
-msgstr "Skrivna för enhet"
+msgstr "Skrivhastighet för enhet"
 
-#: data/resources/ui/dialogs/app_dialog.ui:127 data/resources/ui/dialogs/process_dialog.ui:105
-#: data/resources/ui/dialogs/settings_dialog.ui:143 data/resources/ui/dialogs/settings_dialog.ui:235
-#: src/ui/pages/applications/mod.rs:503 src/ui/pages/processes/mod.rs:613
+#: data/resources/ui/dialogs/app_dialog.ui:127
+#: data/resources/ui/dialogs/process_dialog.ui:105
+#: data/resources/ui/dialogs/settings_dialog.ui:143
+#: data/resources/ui/dialogs/settings_dialog.ui:235
+#: src/ui/pages/applications/mod.rs:498 src/ui/pages/processes/mod.rs:584
 msgid "Drive Write Total"
-msgstr "Totalt skrivna för enhet"
+msgstr "Totalt skrivet för enhet"
 
-#: data/resources/ui/dialogs/app_dialog.ui:149 data/resources/ui/dialogs/process_dialog.ui:127
-#: data/resources/ui/dialogs/settings_dialog.ui:153 data/resources/ui/dialogs/settings_dialog.ui:245
-#: src/ui/pages/applications/mod.rs:531 src/ui/pages/processes/mod.rs:643
+#: data/resources/ui/dialogs/app_dialog.ui:149
+#: data/resources/ui/dialogs/process_dialog.ui:127
+#: data/resources/ui/dialogs/settings_dialog.ui:153
+#: data/resources/ui/dialogs/settings_dialog.ui:245
+#: src/ui/pages/applications/mod.rs:528 src/ui/pages/processes/mod.rs:614
 msgid "Video Memory"
 msgstr "Videominne"
 
-#: data/resources/ui/dialogs/app_dialog.ui:158 data/resources/ui/dialogs/process_dialog.ui:136
-#: data/resources/ui/dialogs/settings_dialog.ui:158 data/resources/ui/dialogs/settings_dialog.ui:250
-#: src/ui/pages/applications/mod.rs:545 src/ui/pages/processes/mod.rs:658
+#: data/resources/ui/dialogs/app_dialog.ui:158
+#: data/resources/ui/dialogs/process_dialog.ui:136
+#: data/resources/ui/dialogs/settings_dialog.ui:158
+#: data/resources/ui/dialogs/settings_dialog.ui:250
+#: src/ui/pages/applications/mod.rs:543 src/ui/pages/processes/mod.rs:629
 msgid "Video Encoder"
 msgstr "Videokodare"
 
-#: data/resources/ui/dialogs/app_dialog.ui:167 data/resources/ui/dialogs/process_dialog.ui:145
-#: data/resources/ui/dialogs/settings_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:255
-#: src/ui/pages/applications/mod.rs:559 src/ui/pages/processes/mod.rs:673
+#: data/resources/ui/dialogs/app_dialog.ui:167
+#: data/resources/ui/dialogs/process_dialog.ui:145
+#: data/resources/ui/dialogs/settings_dialog.ui:163
+#: data/resources/ui/dialogs/settings_dialog.ui:255
+#: src/ui/pages/applications/mod.rs:558 src/ui/pages/processes/mod.rs:644
 msgid "Video Decoder"
 msgstr "Videoavkodare"
 
-#: data/resources/ui/dialogs/app_dialog.ui:174 data/resources/ui/dialogs/process_dialog.ui:179
-#: data/resources/ui/pages/battery.ui:33 data/resources/ui/pages/cpu.ui:83 data/resources/ui/pages/drive.ui:54
-#: data/resources/ui/pages/gpu.ui:74 data/resources/ui/pages/memory.ui:60 data/resources/ui/pages/network.ui:51
+#: data/resources/ui/dialogs/app_dialog.ui:174
+#: data/resources/ui/dialogs/process_dialog.ui:179
+#: data/resources/ui/pages/battery.ui:33 data/resources/ui/pages/cpu.ui:83
+#: data/resources/ui/pages/drive.ui:54 data/resources/ui/pages/gpu.ui:74
+#: data/resources/ui/pages/memory.ui:60 data/resources/ui/pages/network.ui:51
 #: data/resources/ui/pages/npu.ui:77
 msgid "Properties"
 msgstr "Egenskaper"
@@ -190,7 +224,8 @@ msgstr "Egenskaper"
 msgid "ID"
 msgstr "ID"
 
-#: data/resources/ui/dialogs/app_dialog.ui:190 data/resources/ui/dialogs/process_dialog.ui:195
+#: data/resources/ui/dialogs/app_dialog.ui:190
+#: data/resources/ui/dialogs/process_dialog.ui:195
 msgid "Running Since"
 msgstr "Kör sedan"
 
@@ -198,50 +233,59 @@ msgstr "Kör sedan"
 msgid "Running Processes"
 msgstr "Körande processer"
 
-#: data/resources/ui/dialogs/app_dialog.ui:207 data/resources/ui/dialogs/process_dialog.ui:231
+#: data/resources/ui/dialogs/app_dialog.ui:207
+#: data/resources/ui/dialogs/process_dialog.ui:231
 msgid "Containerized"
 msgstr "I en behållare"
 
-#: data/resources/ui/dialogs/process_dialog.ui:7 data/resources/ui/pages/processes.ui:151
+#: data/resources/ui/dialogs/process_dialog.ui:7
+#: data/resources/ui/pages/processes.ui:151
 #: data/resources/ui/pages/processes.ui:153
 msgid "Process Information"
 msgstr "Processinformation"
 
-#: data/resources/ui/dialogs/process_dialog.ui:154 data/resources/ui/dialogs/settings_dialog.ui:260
-#: src/ui/pages/processes/mod.rs:688
+#: data/resources/ui/dialogs/process_dialog.ui:154
+#: data/resources/ui/dialogs/settings_dialog.ui:260
+#: src/ui/pages/processes/mod.rs:659
 msgid "Total CPU Time"
 msgstr "Total processortid"
 
-#: data/resources/ui/dialogs/process_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:265
-#: src/ui/pages/processes/mod.rs:702
+#: data/resources/ui/dialogs/process_dialog.ui:163
+#: data/resources/ui/dialogs/settings_dialog.ui:265
+#: src/ui/pages/processes/mod.rs:673
 msgid "User CPU Time"
 msgstr "Processortid för användare"
 
-#: data/resources/ui/dialogs/process_dialog.ui:172 data/resources/ui/dialogs/settings_dialog.ui:270
-#: src/ui/pages/processes/mod.rs:716
+#: data/resources/ui/dialogs/process_dialog.ui:172
+#: data/resources/ui/dialogs/settings_dialog.ui:270
+#: src/ui/pages/processes/mod.rs:687
 msgid "System CPU Time"
 msgstr "Processortid för system"
 
-#: data/resources/ui/dialogs/process_dialog.ui:186 data/resources/ui/dialogs/settings_dialog.ui:200
-#: src/ui/pages/processes/mod.rs:504
+#: data/resources/ui/dialogs/process_dialog.ui:186
+#: data/resources/ui/dialogs/settings_dialog.ui:200
+#: src/ui/pages/processes/mod.rs:475
 msgid "Process ID"
 msgstr "Process-ID"
 
-#: data/resources/ui/dialogs/process_dialog.ui:204 data/resources/ui/dialogs/settings_dialog.ui:290
-#: src/ui/pages/processes/mod.rs:786
+#: data/resources/ui/dialogs/process_dialog.ui:204
+#: data/resources/ui/dialogs/settings_dialog.ui:290
+#: src/ui/pages/processes/mod.rs:757
 msgid "Commandline"
 msgstr "Kommandorad"
 
-#: data/resources/ui/dialogs/process_dialog.ui:213 data/resources/ui/dialogs/settings_dialog.ui:205
-#: src/ui/pages/processes/mod.rs:518
+#: data/resources/ui/dialogs/process_dialog.ui:213
+#: data/resources/ui/dialogs/settings_dialog.ui:205
+#: src/ui/pages/processes/mod.rs:489
 msgid "User"
 msgstr "Användare"
 
 #: data/resources/ui/dialogs/process_dialog.ui:222
 msgid "Control Group"
-msgstr "Styrgrupp"
+msgstr "Kontrollgrupp"
 
-#: data/resources/ui/dialogs/process_options_dialog.ui:7 data/resources/ui/pages/processes.ui:138
+#: data/resources/ui/dialogs/process_options_dialog.ui:7
+#: data/resources/ui/pages/processes.ui:138
 #: data/resources/ui/pages/processes.ui:140
 msgid "Process Options"
 msgstr "Processalternativ"
@@ -258,8 +302,9 @@ msgstr "Nice-värde"
 msgid "The priority of a process is given by its niceness. A lower niceness value correspond to a higher priority."
 msgstr "Prioriteten hos en process ges av dess nice-värde. Ett lägre nice-värde motsvarar en högre prioritet."
 
-#: data/resources/ui/dialogs/process_options_dialog.ui:86 data/resources/ui/dialogs/settings_dialog.ui:275
-#: src/ui/pages/processes/mod.rs:730
+#: data/resources/ui/dialogs/process_options_dialog.ui:86
+#: data/resources/ui/dialogs/settings_dialog.ui:275
+#: src/ui/pages/processes/mod.rs:701
 msgid "Priority"
 msgstr "Prioritet"
 
@@ -387,7 +432,7 @@ msgstr "Mätartyp för sidopanel"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:92
 msgid "Bar"
-msgstr "Stolpe"
+msgstr "Stapel"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:93
 msgid "Graph"
@@ -401,26 +446,31 @@ msgstr "Normalisera processoranvändning"
 msgid "If enabled, the total usage of all cores will be divided by the amount of cores"
 msgstr "Om aktiverat kommer den totala användningen för alla kärnor delas med antalet kärnor"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:112 data/resources/ui/window.ui:64 data/resources/ui/window.ui:71
-#: src/ui/pages/applications/mod.rs:140
+#: data/resources/ui/dialogs/settings_dialog.ui:112
+#: data/resources/ui/window.ui:64 data/resources/ui/window.ui:71
+#: src/ui/pages/applications/mod.rs:138
 msgid "Apps"
 msgstr "Program"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:115 data/resources/ui/dialogs/settings_dialog.ui:197
+#: data/resources/ui/dialogs/settings_dialog.ui:115
+#: data/resources/ui/dialogs/settings_dialog.ui:197
 msgid "Information Columns"
 msgstr "Informationskolumner"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:173 data/resources/ui/dialogs/settings_dialog.ui:285
-#: src/ui/pages/applications/mod.rs:587 src/ui/pages/processes/mod.rs:771
+#: data/resources/ui/dialogs/settings_dialog.ui:173
+#: data/resources/ui/dialogs/settings_dialog.ui:285
+#: src/ui/pages/applications/mod.rs:588 src/ui/pages/processes/mod.rs:742
 msgid "Combined Memory"
 msgstr "Kombinerat minne"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:183 data/resources/ui/window.ui:104 data/resources/ui/window.ui:111
-#: src/ui/pages/processes/mod.rs:182
+#: data/resources/ui/dialogs/settings_dialog.ui:183
+#: data/resources/ui/window.ui:104 data/resources/ui/window.ui:111
+#: src/ui/pages/processes/mod.rs:180
 msgid "Processes"
 msgstr "Processer"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:186 data/resources/ui/pages/cpu.ui:22 data/resources/ui/pages/memory.ui:31
+#: data/resources/ui/dialogs/settings_dialog.ui:186
+#: data/resources/ui/pages/cpu.ui:22 data/resources/ui/pages/memory.ui:31
 #: data/resources/ui/pages/processes.ui:56
 msgid "Options"
 msgstr "Alternativ"
@@ -457,26 +507,33 @@ msgstr "Visa virtuella nätverksgränssnitt"
 msgid "Virtual network interfaces are for example bridges or VPN tunnels"
 msgstr "Virtuella nätverksgränssnitt är exempelvis bryggor eller VPN-tunnlar"
 
-#: data/resources/ui/pages/applications.ui:6 data/resources/ui/pages/applications.ui:26 src/ui/pages/applications/mod.rs:1014
+#: data/resources/ui/pages/applications.ui:6
+#: data/resources/ui/pages/applications.ui:26
+#: src/ui/pages/applications/mod.rs:1051
 msgid "Kill App"
 msgstr "Döda program"
 
-#: data/resources/ui/pages/applications.ui:10 data/resources/ui/pages/applications.ui:30
-#: src/ui/pages/applications/mod.rs:1013
+# SIGSTOP
+#: data/resources/ui/pages/applications.ui:10
+#: data/resources/ui/pages/applications.ui:30
+#: src/ui/pages/applications/mod.rs:1050
 msgid "Halt App"
 msgstr "Stoppa program"
 
-#: data/resources/ui/pages/applications.ui:14 data/resources/ui/pages/applications.ui:34
-#: src/ui/pages/applications/mod.rs:1015
+#: data/resources/ui/pages/applications.ui:14
+#: data/resources/ui/pages/applications.ui:34
+#: src/ui/pages/applications/mod.rs:1052
 msgid "Continue App"
 msgstr "Fortsätt program"
 
-#: data/resources/ui/pages/applications.ui:22 data/resources/ui/pages/applications.ui:101
-#: src/ui/pages/applications/mod.rs:1012
+#: data/resources/ui/pages/applications.ui:22
+#: data/resources/ui/pages/applications.ui:101
+#: src/ui/pages/applications/mod.rs:1049
 msgid "End App"
 msgstr "Avsluta program"
 
-#: data/resources/ui/pages/applications.ui:40 data/resources/ui/pages/processes.ui:62
+#: data/resources/ui/pages/applications.ui:40
+#: data/resources/ui/pages/processes.ui:62
 msgid "Information"
 msgstr "Information"
 
@@ -500,8 +557,8 @@ msgstr "Laddningscykler"
 msgid "Technology"
 msgstr "Teknologi"
 
-#: data/resources/ui/pages/battery.ui:72 data/resources/ui/pages/gpu.ui:81 data/resources/ui/pages/network.ui:58
-#: data/resources/ui/pages/npu.ui:84
+#: data/resources/ui/pages/battery.ui:72 data/resources/ui/pages/gpu.ui:81
+#: data/resources/ui/pages/network.ui:58 data/resources/ui/pages/npu.ui:84
 msgid "Manufacturer"
 msgstr "Tillverkare"
 
@@ -517,7 +574,8 @@ msgstr "Enhet"
 msgid "Show Usages of Logical CPUs"
 msgstr "Visa användning för logiska processorer"
 
-#: data/resources/ui/pages/cpu.ui:75 data/resources/ui/pages/gpu.ui:66 data/resources/ui/pages/npu.ui:69
+#: data/resources/ui/pages/cpu.ui:75 data/resources/ui/pages/gpu.ui:66
+#: data/resources/ui/pages/npu.ui:69
 msgid "Sensors"
 msgstr "Sensorer"
 
@@ -539,7 +597,7 @@ msgstr "Uttag"
 
 #: data/resources/ui/pages/cpu.ui:126
 msgid "Uptime"
-msgstr "Upptid"
+msgstr "Drifttid"
 
 #: data/resources/ui/pages/cpu.ui:135
 msgid "Virtualization"
@@ -574,8 +632,8 @@ msgid "Removable"
 msgstr "Flyttbar"
 
 #. Translators: "Link" refers to something like "PCIe 4.0 ×16"
-#: data/resources/ui/pages/drive.ui:102 data/resources/ui/pages/gpu.ui:113 data/resources/ui/pages/network.ui:103
-#: data/resources/ui/pages/npu.ui:116
+#: data/resources/ui/pages/drive.ui:102 data/resources/ui/pages/gpu.ui:113
+#: data/resources/ui/pages/network.ui:103 data/resources/ui/pages/npu.ui:116
 msgid "Link"
 msgstr "Länk"
 
@@ -587,16 +645,17 @@ msgstr "GPU-frekvens"
 msgid "Video Memory Frequency"
 msgstr "Videominnesfrekvens"
 
-#: data/resources/ui/pages/gpu.ui:55 data/resources/ui/pages/npu.ui:58 src/ui/pages/battery.rs:220
-#: src/ui/pages/battery.rs:279
+#: data/resources/ui/pages/gpu.ui:55 data/resources/ui/pages/npu.ui:58
+#: src/ui/pages/battery.rs:220 src/ui/pages/battery.rs:279
 msgid "Power Usage"
 msgstr "Strömförbrukning"
 
 #: data/resources/ui/pages/gpu.ui:90 data/resources/ui/pages/npu.ui:93
 msgid "PCI Slot"
-msgstr "PCI-fack"
+msgstr "PCI-plats"
 
-#: data/resources/ui/pages/gpu.ui:99 data/resources/ui/pages/network.ui:67 data/resources/ui/pages/npu.ui:102
+#: data/resources/ui/pages/gpu.ui:99 data/resources/ui/pages/network.ui:67
+#: data/resources/ui/pages/npu.ui:102
 msgid "Driver Used"
 msgstr "Drivrutin som används"
 
@@ -622,7 +681,7 @@ msgstr "Växlingsenheter"
 
 #: data/resources/ui/pages/memory.ui:63
 msgid "Slots Used"
-msgstr "Fack som används"
+msgstr "Platser som används"
 
 #: data/resources/ui/pages/memory.ui:72
 msgid "Speed"
@@ -672,36 +731,45 @@ msgstr "Prestanda"
 msgid "Memory Frequency"
 msgstr "Minnesfrekvens"
 
-#: data/resources/ui/pages/processes.ui:6 data/resources/ui/pages/processes.ui:42 src/ui/pages/processes/mod.rs:1334
+#: data/resources/ui/pages/processes.ui:6
+#: data/resources/ui/pages/processes.ui:42 src/ui/pages/processes/mod.rs:1340
 msgid "Kill Process"
 msgstr "Döda process"
 
-#: data/resources/ui/pages/processes.ui:10 data/resources/ui/pages/processes.ui:46 src/ui/pages/processes/mod.rs:1333
+# SIGSTOP
+#: data/resources/ui/pages/processes.ui:10
+#: data/resources/ui/pages/processes.ui:46 src/ui/pages/processes/mod.rs:1339
 msgid "Halt Process"
 msgstr "Stoppa process"
 
-#: data/resources/ui/pages/processes.ui:14 data/resources/ui/pages/processes.ui:50 src/ui/pages/processes/mod.rs:1335
+#: data/resources/ui/pages/processes.ui:14
+#: data/resources/ui/pages/processes.ui:50 src/ui/pages/processes/mod.rs:1341
 msgid "Continue Process"
 msgstr "Fortsätt process"
 
-#: data/resources/ui/pages/processes.ui:22 data/resources/ui/pages/processes.ui:74
+#: data/resources/ui/pages/processes.ui:22
+#: data/resources/ui/pages/processes.ui:74
 msgid "Kill Processes"
 msgstr "Döda processer"
 
-#: data/resources/ui/pages/processes.ui:26 data/resources/ui/pages/processes.ui:78
+# SIGSTOP
+#: data/resources/ui/pages/processes.ui:26
+#: data/resources/ui/pages/processes.ui:78
 msgid "Halt Processes"
 msgstr "Stoppa processer"
 
-#: data/resources/ui/pages/processes.ui:30 data/resources/ui/pages/processes.ui:82
+#: data/resources/ui/pages/processes.ui:30
+#: data/resources/ui/pages/processes.ui:82
 msgid "Continue Processes"
 msgstr "Fortsätt processer"
 
-#: data/resources/ui/pages/processes.ui:38 data/resources/ui/pages/processes.ui:162 src/ui/pages/processes/mod.rs:821
-#: src/ui/pages/processes/mod.rs:1332
+#: data/resources/ui/pages/processes.ui:38
+#: data/resources/ui/pages/processes.ui:162 src/ui/pages/processes/mod.rs:792
+#: src/ui/pages/processes/mod.rs:1338
 msgid "End Process"
 msgstr "Avsluta process"
 
-#: data/resources/ui/pages/processes.ui:70 src/ui/pages/processes/mod.rs:825
+#: data/resources/ui/pages/processes.ui:70 src/ui/pages/processes/mod.rs:796
 msgid "End Processes"
 msgstr "Avsluta processer"
 
@@ -734,42 +802,48 @@ msgctxt "shortcut window"
 msgid "Toggle Sidebar"
 msgstr "Växla sidopanel"
 
-#: data/resources/ui/shortcuts.ui:35
+#: data/resources/ui/shortcuts.ui:33
+msgctxt "shortcut window"
+msgid "Open Context Menu"
+msgstr "Öppna snabbvalsmeny"
+
+#: data/resources/ui/shortcuts.ui:41
 msgctxt "shortcut window"
 msgid "Apps/Processes"
 msgstr "Program/Processer"
 
-#: data/resources/ui/shortcuts.ui:38
+#: data/resources/ui/shortcuts.ui:44
 msgctxt "shortcut window"
 msgid "Toggle Search Field"
 msgstr "Växla sökfält"
 
-#: data/resources/ui/shortcuts.ui:44
+#: data/resources/ui/shortcuts.ui:50
 msgctxt "shortcut window"
 msgid "End App/Process"
 msgstr "Avsluta program/process"
 
-#: data/resources/ui/shortcuts.ui:50
+#: data/resources/ui/shortcuts.ui:56
 msgctxt "shortcut window"
 msgid "Kill App/Process"
 msgstr "Döda program/process"
 
-#: data/resources/ui/shortcuts.ui:56
+# SIGSTOP
+#: data/resources/ui/shortcuts.ui:62
 msgctxt "shortcut window"
 msgid "Halt App/Process"
 msgstr "Stoppa program/process"
 
-#: data/resources/ui/shortcuts.ui:62
+#: data/resources/ui/shortcuts.ui:68
 msgctxt "shortcut window"
 msgid "Continue App/Process"
 msgstr "Fortsätt program/process"
 
-#: data/resources/ui/shortcuts.ui:68
+#: data/resources/ui/shortcuts.ui:74
 msgctxt "shortcut window"
 msgid "Show Information for App/Process"
-msgstr "Visa information för app/process"
+msgstr "Visa information för program/process"
 
-#: data/resources/ui/shortcuts.ui:74
+#: data/resources/ui/shortcuts.ui:80
 msgctxt "shortcut window"
 msgid "Show Process Options"
 msgstr "Visa processalternativ"
@@ -800,10 +874,9 @@ msgstr "Växla sökfält"
 
 #. Translator credits. Replace "translator-credits" with your name/username, and optionally an email or URL.
 #. One name per line, please do not remove previous names.
-#: src/application.rs:297
+#: src/application.rs:309
 msgid "translator-credits"
-msgstr ""
-"Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
+msgstr "Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "\n"
 "Skicka synpunkter på översättningen till\n"
 "<tp-sv@listor.tp-sv.se>."
@@ -834,7 +907,7 @@ msgstr "Okänt"
 
 #: src/devices/battery.rs:142
 msgid "Nickel-Metal Hydride"
-msgstr "Nickelmetallhydrid"
+msgstr "Nickel-metallhydrid"
 
 #: src/devices/battery.rs:143
 msgid "Nickel-Cadmium"
@@ -846,7 +919,7 @@ msgstr "Nickel-zink"
 
 #: src/devices/battery.rs:145
 msgid "Lead-Acid"
-msgstr "Blysyra"
+msgstr "Bly"
 
 #: src/devices/battery.rs:146
 msgid "Lithium-Ion"
@@ -864,23 +937,36 @@ msgstr "Litiumpolymer"
 msgid "Rechargeable Alkaline Managanese"
 msgstr "Uppladdningsbar alkalisk mangan"
 
-#: src/devices/battery.rs:150 src/devices/drive.rs:136 src/devices/gpu/mod.rs:279 src/devices/gpu/mod.rs:289
-#: src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167 src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266
-#: src/ui/dialogs/app_dialog.rs:155 src/ui/dialogs/process_dialog.rs:133 src/ui/dialogs/process_dialog.rs:137
-#: src/ui/dialogs/process_dialog.rs:146 src/ui/dialogs/process_dialog.rs:148 src/ui/dialogs/process_dialog.rs:171
-#: src/ui/dialogs/process_dialog.rs:178 src/ui/dialogs/process_dialog.rs:185 src/ui/dialogs/process_dialog.rs:192
-#: src/ui/pages/applications/mod.rs:466 src/ui/pages/applications/mod.rs:494 src/ui/pages/battery.rs:208
-#: src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234 src/ui/pages/battery.rs:237 src/ui/pages/battery.rs:272
-#: src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281 src/ui/pages/cpu.rs:287 src/ui/pages/cpu.rs:293
-#: src/ui/pages/cpu.rs:299 src/ui/pages/cpu.rs:303 src/ui/pages/cpu.rs:306 src/ui/pages/cpu.rs:344 src/ui/pages/drive.rs:375
-#: src/ui/pages/gpu.rs:250 src/ui/pages/gpu.rs:257 src/ui/pages/gpu.rs:318 src/ui/pages/gpu.rs:321 src/ui/pages/gpu.rs:332
-#: src/ui/pages/gpu.rs:346 src/ui/pages/memory.rs:289 src/ui/pages/memory.rs:290 src/ui/pages/memory.rs:294
-#: src/ui/pages/memory.rs:295 src/ui/pages/memory.rs:299 src/ui/pages/memory.rs:300 src/ui/pages/memory.rs:328
-#: src/ui/pages/network.rs:253 src/ui/pages/network.rs:260 src/ui/pages/network.rs:267 src/ui/pages/network.rs:273
-#: src/ui/pages/network.rs:276 src/ui/pages/network.rs:286 src/ui/pages/network.rs:295 src/ui/pages/network.rs:304
-#: src/ui/pages/network.rs:383 src/ui/pages/network.rs:397 src/ui/pages/processes/mod.rs:574
-#: src/ui/pages/processes/mod.rs:589 src/ui/pages/processes/mod.rs:604 src/ui/pages/processes/mod.rs:619
-#: src/ui/pages/processes/mod.rs:743 src/ui/pages/processes/mod.rs:745 src/utils/units.rs:354
+#: src/devices/battery.rs:150 src/devices/drive.rs:136
+#: src/devices/gpu/mod.rs:279 src/devices/gpu/mod.rs:289
+#: src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167
+#: src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266
+#: src/ui/dialogs/app_dialog.rs:145 src/ui/dialogs/process_dialog.rs:133
+#: src/ui/dialogs/process_dialog.rs:137 src/ui/dialogs/process_dialog.rs:146
+#: src/ui/dialogs/process_dialog.rs:148 src/ui/dialogs/process_dialog.rs:171
+#: src/ui/dialogs/process_dialog.rs:178 src/ui/dialogs/process_dialog.rs:185
+#: src/ui/dialogs/process_dialog.rs:192 src/ui/pages/applications/mod.rs:459
+#: src/ui/pages/applications/mod.rs:489 src/ui/pages/battery.rs:208
+#: src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234
+#: src/ui/pages/battery.rs:237 src/ui/pages/battery.rs:272
+#: src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281
+#: src/ui/pages/cpu.rs:287 src/ui/pages/cpu.rs:293 src/ui/pages/cpu.rs:299
+#: src/ui/pages/cpu.rs:303 src/ui/pages/cpu.rs:306 src/ui/pages/cpu.rs:344
+#: src/ui/pages/drive.rs:375 src/ui/pages/gpu.rs:250 src/ui/pages/gpu.rs:257
+#: src/ui/pages/gpu.rs:318 src/ui/pages/gpu.rs:321 src/ui/pages/gpu.rs:332
+#: src/ui/pages/gpu.rs:346 src/ui/pages/memory.rs:289
+#: src/ui/pages/memory.rs:290 src/ui/pages/memory.rs:294
+#: src/ui/pages/memory.rs:295 src/ui/pages/memory.rs:299
+#: src/ui/pages/memory.rs:300 src/ui/pages/memory.rs:328
+#: src/ui/pages/network.rs:253 src/ui/pages/network.rs:260
+#: src/ui/pages/network.rs:267 src/ui/pages/network.rs:273
+#: src/ui/pages/network.rs:276 src/ui/pages/network.rs:286
+#: src/ui/pages/network.rs:295 src/ui/pages/network.rs:304
+#: src/ui/pages/network.rs:383 src/ui/pages/network.rs:397
+#: src/ui/pages/processes/mod.rs:545 src/ui/pages/processes/mod.rs:560
+#: src/ui/pages/processes/mod.rs:575 src/ui/pages/processes/mod.rs:590
+#: src/ui/pages/processes/mod.rs:714 src/ui/pages/processes/mod.rs:716
+#: src/utils/units.rs:354
 msgid "N/A"
 msgstr "-"
 
@@ -968,7 +1054,7 @@ msgstr "{} RAM-disk"
 #: src/devices/drive.rs:213
 #, rust-format
 msgid "{} zram Device"
-msgstr "{} zram-Enheter"
+msgstr "{} zram-enhet"
 
 #: src/devices/drive.rs:214
 #, rust-format
@@ -992,7 +1078,7 @@ msgstr "Skicka: {}"
 
 #: src/devices/network.rs:131
 msgid "Bluetooth Tether"
-msgstr "Bluetooth-delning"
+msgstr "Bluetooth-internetdelning"
 
 #: src/devices/network.rs:132
 msgid "Network Bridge"
@@ -1024,7 +1110,7 @@ msgstr "LXD-brygga"
 
 #: src/devices/network.rs:139
 msgid "Serial Line IP Connection"
-msgstr "Seriell linje-IP-anslutning"
+msgstr "Serial Line IP-anslutning"
 
 #: src/devices/network.rs:140
 msgid "VM Network Interface"
@@ -1058,78 +1144,83 @@ msgstr "WWAN-anslutning"
 msgid "Network Interface"
 msgstr "Nätverksgränssnitt"
 
-#: src/ui/dialogs/process_options_dialog.rs:146 src/ui/pages/cpu.rs:260 src/ui/pages/cpu.rs:421 src/ui/pages/cpu.rs:425
+#: src/ui/dialogs/process_options_dialog.rs:146 src/ui/pages/cpu.rs:260
+#: src/ui/pages/cpu.rs:421 src/ui/pages/cpu.rs:425
 #, rust-format
 msgid "CPU {}"
 msgstr "Processor {}"
 
-#: src/ui/pages/applications/application_entry.rs:188 src/ui/pages/processes/process_entry.rs:211
+#: src/ui/pages/applications/application_entry.rs:161
+#: src/ui/pages/processes/process_entry.rs:186
 msgid "No"
 msgstr "Nej"
 
-#: src/ui/pages/applications/application_entry.rs:189 src/ui/pages/processes/process_entry.rs:212
+#: src/ui/pages/applications/application_entry.rs:162
+#: src/ui/pages/processes/process_entry.rs:187
 msgid "Yes (AppImage)"
 msgstr "Ja (AppImage)"
 
-#: src/ui/pages/applications/application_entry.rs:190 src/ui/pages/processes/process_entry.rs:213
+#: src/ui/pages/applications/application_entry.rs:163
+#: src/ui/pages/processes/process_entry.rs:188
 msgid "Yes (Flatpak)"
 msgstr "Ja (Flatpak)"
 
 #. Translators: "Portable" is the name of the containerization method used, please keep it as is
-#: src/ui/pages/applications/application_entry.rs:192 src/ui/pages/processes/process_entry.rs:215
+#: src/ui/pages/applications/application_entry.rs:165
+#: src/ui/pages/processes/process_entry.rs:190
 msgid "Yes (Portable)"
 msgstr "Ja (Portable)"
 
-#: src/ui/pages/applications/application_entry.rs:193 src/ui/pages/processes/process_entry.rs:216
+#: src/ui/pages/applications/application_entry.rs:166
+#: src/ui/pages/processes/process_entry.rs:191
 msgid "Yes (Snap)"
 msgstr "Ja (Snap)"
 
-#: src/ui/pages/applications/mod.rs:848
+#: src/ui/pages/applications/mod.rs:850
 #, rust-format
 msgid "Running Apps: {}"
 msgstr "Program som körs: {}"
 
-#: src/ui/pages/applications/mod.rs:888 src/ui/pages/processes/mod.rs:1172
+#: src/ui/pages/applications/mod.rs:890 src/ui/pages/processes/mod.rs:1143
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/ui/pages/applications/mod.rs:934
+#: src/ui/pages/applications/mod.rs:936
 msgid "App"
 msgstr "Program"
 
-#: src/ui/pages/applications/mod.rs:990 src/ui/pages/processes/mod.rs:1281
+#: src/ui/pages/applications/mod.rs:1027 src/ui/pages/processes/mod.rs:1287
 #, rust-format
 msgid "End {}?"
 msgstr "Avsluta {}?"
 
-#: src/ui/pages/applications/mod.rs:991 src/ui/pages/processes/mod.rs:1282
+# SIGSTOP
+#: src/ui/pages/applications/mod.rs:1028 src/ui/pages/processes/mod.rs:1288
 #, rust-format
 msgid "Halt {}?"
 msgstr "Stoppa {}?"
 
-#: src/ui/pages/applications/mod.rs:992 src/ui/pages/processes/mod.rs:1283
+#: src/ui/pages/applications/mod.rs:1029 src/ui/pages/processes/mod.rs:1289
 #, rust-format
 msgid "Kill {}?"
 msgstr "Döda {}?"
 
-#: src/ui/pages/applications/mod.rs:993 src/ui/pages/processes/mod.rs:1284
+#: src/ui/pages/applications/mod.rs:1030 src/ui/pages/processes/mod.rs:1290
 #, rust-format
 msgid "Continue {}?"
 msgstr "Fortsätt {}?"
 
-#: src/ui/pages/applications/mod.rs:999 src/ui/pages/processes/mod.rs:1319
+#: src/ui/pages/applications/mod.rs:1036 src/ui/pages/processes/mod.rs:1325
 msgid "Unsaved work might be lost"
 msgstr "Osparat arbete kan gå förlorat"
 
-#: src/ui/pages/applications/mod.rs:1001
+#: src/ui/pages/applications/mod.rs:1038
 msgid "Halting an app can come with serious risks such as losing data and security implications. Use with caution."
-msgstr ""
-"Att stoppa ett program kan komma med allvarliga risker såsom att förlora data och säkerhetsföljder. Använd med varsamhet."
+msgstr "Att stoppa ett program kan komma med allvarliga risker såsom att förlora data och säkerhetsproblem. Använd med varsamhet."
 
-#: src/ui/pages/applications/mod.rs:1004
+#: src/ui/pages/applications/mod.rs:1041
 msgid "Killing an app can come with serious risks such as losing data and security implications. Use with caution."
-msgstr ""
-"Att döda ett program kan komma med allvarliga risker såsom att förlora data och säkerhetsföljder. Använd med varsamhet."
+msgstr "Att döda ett program kan komma med allvarliga risker såsom att förlora data och säkerhetsproblem. Använd med varsamhet."
 
 #: src/ui/pages/battery.rs:213 src/ui/pages/battery.rs:259
 msgid "Battery Charge"
@@ -1206,162 +1297,161 @@ msgstr "Tar emot"
 msgid "Sending"
 msgstr "Skickar"
 
-#: src/ui/pages/processes/mod.rs:1123
+#: src/ui/pages/processes/mod.rs:1094
 #, rust-format
 msgid "Running Processes: {}"
 msgstr "Körande processer: {}"
 
-#: src/ui/pages/processes/mod.rs:1221
+#: src/ui/pages/processes/mod.rs:1192
 msgid "Process"
 msgstr "Process"
 
-#: src/ui/pages/processes/mod.rs:1291
+#: src/ui/pages/processes/mod.rs:1297
 #, rust-format
 msgid "End process?"
 msgid_plural "End {} processes?"
 msgstr[0] "Avsluta process?"
 msgstr[1] "Avsluta {} processer?"
 
-#: src/ui/pages/processes/mod.rs:1297
+# SIGSTOP
+#: src/ui/pages/processes/mod.rs:1303
 #, rust-format
 msgid "Halt process?"
 msgid_plural "Halt {} processes?"
 msgstr[0] "Stoppa process?"
 msgstr[1] "Stoppa {} processer?"
 
-#: src/ui/pages/processes/mod.rs:1303 src/ui/pages/processes/mod.rs:1309
+#: src/ui/pages/processes/mod.rs:1309 src/ui/pages/processes/mod.rs:1315
 #, rust-format
 msgid "Kill process?"
 msgid_plural "Kill {} processes?"
 msgstr[0] "Döda process?"
 msgstr[1] "Döda {} processer?"
 
-#: src/ui/pages/processes/mod.rs:1321
+#: src/ui/pages/processes/mod.rs:1327
 msgid "Halting a process can come with serious risks such as losing data and security implications. Use with caution."
-msgstr ""
-"Att stoppa en process kan komma med allvarliga risker såsom att förlora data och säkerhetsföljder. Använd med varsamhet."
+msgstr "Att stoppa en process kan komma med allvarliga risker såsom att förlora data och säkerhetsproblem. Använd med varsamhet."
 
-#: src/ui/pages/processes/mod.rs:1324
+#: src/ui/pages/processes/mod.rs:1330
 msgid "Killing a process can come with serious risks such as losing data and security implications. Use with caution."
-msgstr ""
-"Att döda en process kan komma med allvarliga risker såsom att förlora data och säkerhetsföljder. Använd med varsamhet."
+msgstr "Att döda en process kan komma med allvarliga risker såsom att förlora data och säkerhetsproblem. Använd med varsamhet."
 
-#: src/ui/window.rs:471
+#: src/ui/window.rs:485
 #, rust-format
 msgid "GPU {}"
 msgstr "GPU {}"
 
-#: src/ui/window.rs:500
+#: src/ui/window.rs:514
 #, rust-format
 msgid "NPU {}"
 msgstr "NPU {}"
 
-#: src/ui/window.rs:502
+#: src/ui/window.rs:516
 msgid "NPU"
 msgstr "NPU"
 
-#: src/ui/window.rs:1200
+#: src/ui/window.rs:1214
 #, rust-format
 msgid "Successfully adjusted {}"
 msgstr "Justerade {}"
 
-#: src/ui/window.rs:1201
+#: src/ui/window.rs:1215
 #, rust-format
 msgid "There was a problem adjusting {}"
 msgstr "Ett problem uppstod vid justering av {}"
 
-#: src/ui/window.rs:1283
+#: src/ui/window.rs:1297
 #, rust-format
 msgid "Successfully ended {}"
 msgstr "Avslutade {}"
 
-#: src/ui/window.rs:1284
+#: src/ui/window.rs:1298
 #, rust-format
 msgid "Successfully halted {}"
 msgstr "Stoppade {}"
 
-#: src/ui/window.rs:1285
+#: src/ui/window.rs:1299
 #, rust-format
 msgid "Successfully killed {}"
 msgstr "Dödade {}"
 
-#: src/ui/window.rs:1286
+#: src/ui/window.rs:1300
 #, rust-format
 msgid "Successfully continued {}"
 msgstr "Fortsatte {}"
 
-#: src/ui/window.rs:1293
+#: src/ui/window.rs:1307
 #, rust-format
 msgid "Successfully ended the process"
 msgid_plural "Successfully ended {} processes"
 msgstr[0] "Avslutade processen"
 msgstr[1] "Avslutade {} processer"
 
-#: src/ui/window.rs:1299
+#: src/ui/window.rs:1313
 #, rust-format
 msgid "Successfully halted the process"
 msgid_plural "Successfully halted {} processes"
 msgstr[0] "Stoppade processen"
 msgstr[1] "Stoppade {} processer"
 
-#: src/ui/window.rs:1305
+#: src/ui/window.rs:1319
 #, rust-format
 msgid "Successfully killed the process"
 msgid_plural "Successfully killed {} processes"
 msgstr[0] "Dödade processen"
 msgstr[1] "Dödade {} processer"
 
-#: src/ui/window.rs:1311
+#: src/ui/window.rs:1325
 #, rust-format
 msgid "Successfully continued the process"
 msgid_plural "Successfully continued {} processes"
 msgstr[0] "Fortsatte processen"
 msgstr[1] "Fortsatte {} processer"
 
-#: src/ui/window.rs:1322
+#: src/ui/window.rs:1336
 #, rust-format
 msgid "There was a problem ending a process"
 msgid_plural "There were problems ending {} processes"
 msgstr[0] "Ett problem uppstod då en process skulle avslutas"
 msgstr[1] "Ett problem uppstod då {} processer skulle avslutas"
 
-#: src/ui/window.rs:1328
+#: src/ui/window.rs:1342
 #, rust-format
 msgid "There was a problem halting a process"
 msgid_plural "There were problems halting {} processes"
 msgstr[0] "Ett problem uppstod då en process skulle stoppas"
 msgstr[1] "Ett problem uppstod då {} processer skulle stoppas"
 
-#: src/ui/window.rs:1334
+#: src/ui/window.rs:1348
 #, rust-format
 msgid "There was a problem killing a process"
 msgid_plural "There were problems killing {} processes"
 msgstr[0] "Ett problem uppstod då en process skulle dödas"
 msgstr[1] "Ett problem uppstod då {} processer skulle dödas"
 
-#: src/ui/window.rs:1340
+#: src/ui/window.rs:1354
 #, rust-format
 msgid "There was a problem continuing a process"
 msgid_plural "There were problems continuing {} processes"
 msgstr[0] "Ett problem uppstod då en process skulle fortsättas"
 msgstr[1] "Ett problem uppstod då {} processer skulle fortsättas"
 
-#: src/ui/window.rs:1350
+#: src/ui/window.rs:1364
 #, rust-format
 msgid "There was a problem ending {}"
 msgstr "Ett problem uppstod då {} skulle avslutas"
 
-#: src/ui/window.rs:1351
+#: src/ui/window.rs:1365
 #, rust-format
 msgid "There was a problem halting {}"
 msgstr "Ett problem uppstod då {} skulle stoppas"
 
-#: src/ui/window.rs:1352
+#: src/ui/window.rs:1366
 #, rust-format
 msgid "There was a problem killing {}"
 msgstr "Ett problem uppstod då {} skulle dödas"
 
-#: src/ui/window.rs:1353
+#: src/ui/window.rs:1367
 #, rust-format
 msgid "There was a problem continuing {}"
 msgstr "Ett problem uppstod då {} skulle fortsättas"
@@ -1381,7 +1471,8 @@ msgstr "{} °C"
 msgid "{} °F"
 msgstr "{} °F"
 
-#: src/utils/units.rs:122 src/utils/units.rs:136 src/utils/units.rs:156 src/utils/units.rs:170
+#: src/utils/units.rs:122 src/utils/units.rs:136 src/utils/units.rs:156
+#: src/utils/units.rs:170
 #, rust-format
 msgid "{} B"
 msgstr "{} B"
@@ -1871,13 +1962,18 @@ msgstr "{} TOPs"
 #~ msgstr "Visa användningsdetaljer i sidopanel"
 
 #~ msgid "If enabled, the usage along with other information will be displayed"
-#~ msgstr "Om aktiverat kommer användningen visas tillsammans med annan information"
+#~ msgstr ""
+#~ "Om aktiverat kommer användningen visas tillsammans med annan information"
 
 #~ msgid "Show Device Descriptions in Sidebar"
 #~ msgstr "Visa enhetsbeskrivningar i sidopanel"
 
-#~ msgid "If enabled, a device identifier like its name or device type will be displayed"
-#~ msgstr "Om aktiverat kommer en enhetsidentifierare som dess namn eller enhetstyp att visas"
+#~ msgid ""
+#~ "If enabled, a device identifier like its name or device type will be "
+#~ "displayed"
+#~ msgstr ""
+#~ "Om aktiverat kommer en enhetsidentifierare som dess namn eller enhetstyp "
+#~ "att visas"
 
 #, rust-format
 #~ msgid "R: {} · W: {}"
