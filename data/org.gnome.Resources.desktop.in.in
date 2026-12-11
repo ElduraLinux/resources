@@ -5,8 +5,8 @@ Type=Application
 Exec=resources
 Terminal=false
 Categories=System;
-# Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
-Keywords=System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;
+# Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon! Also, do not include "Resources" and its translation itself in the keywords.
+Keywords=System;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;
 # Translators: Do NOT translate or transliterate this text (this is an icon file name)!
 Icon=@icon@
 DBusActivatable=true
