@@ -911,7 +911,7 @@ impl AppsContext {
     /// Refreshes the statistics about the running applications and processes.
     /// For new processes whose association is deferred (awaiting an async query),
     /// the result is picked up on the next call once the future resolves.
-    pub fn refresh(&mut self, mut new_process_data: Vec<ProcessData>) {
+    pub fn refresh(&mut self, new_process_data: Vec<ProcessData>) {
         trace!("Refreshing AppsContext…");
         let start = Instant::now();
 
