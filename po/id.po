@@ -1,0 +1,1900 @@
+# Indonesian translation for resources.
+# Copyright (C) 2026 resources's COPYRIGHT HOLDER
+# This file is distributed under the same license as the resources package.
+# Andika Triwidada <andika@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: resources main\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/Incubator/resources/issues/\n"
+"POT-Creation-Date: 2026-12-01 13:22+0000\n"
+"PO-Revision-Date: 2026-12-11 16:35+0700\n"
+"Last-Translator: Andika Triwidada <andika@gmail.com>\n"
+"Language-Team: Indonesian <gnome-l10n-id@googlegroups.com>\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.10\n"
+
+#: data/org.gnome.Resources.desktop.in.in:2 data/org.gnome.Resources.metainfo.xml.in.in:4
+#: data/resources/ui/window.ui:22 src/application.rs:296
+msgid "Resources"
+msgstr "Sumber Daya"
+
+#. Translators: The summary should be 35 characters or less according to Flathub appstream guidelines
+#: data/org.gnome.Resources.desktop.in.in:3 data/org.gnome.Resources.metainfo.xml.in.in:5
+msgid "Keep an eye on system resources"
+msgstr "Pantau penggunaan sumber daya sistem"
+
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#: data/org.gnome.Resources.desktop.in.in:9
+msgid "System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
+msgstr ""
+"Sistem;Sumber Daya;Monitor;Proses;Penggunaan;Tugas;Manajer;CPU;RAM;Memori;GPU;Kinerja;Daya;Baterai;"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:17
+msgid ""
+"Resources allows you to check the utilization of your system resources and control your running "
+"processes and apps."
+msgstr ""
+"Sumber Daya memungkinkan Anda untuk memeriksa pemanfaatan sumber daya sistem Anda dan mengontrol proses "
+"serta aplikasi yang sedang berjalan."
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:20
+msgid "Resources supports monitoring the following components:"
+msgstr "Sumber daya ini mendukung pemantauan komponen-komponen berikut:"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:24
+msgid "CPU"
+msgstr "CPU"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:25 data/resources/ui/dialogs/app_dialog.ui:82
+#: data/resources/ui/dialogs/process_dialog.ui:64 data/resources/ui/dialogs/settings_dialog.ui:118
+#: data/resources/ui/dialogs/settings_dialog.ui:210 data/resources/ui/window.ui:175
+#: data/resources/ui/window.ui:182 src/ui/pages/applications/mod.rs:417 src/ui/pages/memory.rs:166
+#: src/ui/pages/memory.rs:252 src/ui/pages/processes/mod.rs:503
+msgid "Memory"
+msgstr "Memori"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:26 data/resources/ui/dialogs/app_dialog.ui:140
+#: data/resources/ui/dialogs/process_dialog.ui:118 data/resources/ui/dialogs/settings_dialog.ui:148
+#: data/resources/ui/dialogs/settings_dialog.ui:240 src/ui/pages/applications/mod.rs:513
+#: src/ui/pages/gpu.rs:124 src/ui/pages/processes/mod.rs:599 src/ui/window.rs:487
+msgid "GPU"
+msgstr "GPU"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:27 data/resources/ui/dialogs/settings_dialog.ui:314
+msgid "Network Interfaces"
+msgstr "Antarmuka Jaringan"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:28
+msgid "Storage Devices"
+msgstr "Perangkat Penyimpanan"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:29
+msgid "Batteries"
+msgstr "Baterai"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:53
+msgid "Apps page in light theme"
+msgstr "Halaman aplikasi dalam tema terang"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:57
+msgid "Processes page in dark theme"
+msgstr "Halaman proses dalam tema gelap"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:61
+msgid "Processor page in light theme"
+msgstr "Halaman prosesor dalam tema terang"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:65
+msgid "Memory page in dark theme"
+msgstr "Halaman memori dalam tema gelap"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:69
+msgid "GPU page in light theme"
+msgstr "Halaman GPU dalam tema terang"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:73
+msgid "Drive page in dark theme"
+msgstr "Halaman Drive dalam tema gelap"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:77
+msgid "Network Interface page in light theme"
+msgstr "Halaman Antarmuka Jaringan dalam tema terang"
+
+#: data/org.gnome.Resources.metainfo.xml.in.in:81
+msgid "Battery page in dark theme"
+msgstr "Halaman baterai dalam tema gelap"
+
+#: data/org.gnome.Resources.policy.in.in:9
+msgid "Control Process"
+msgstr "Kendali Proses"
+
+#: data/org.gnome.Resources.policy.in.in:10
+msgid "Authentication is required to control superuser’s or other users’ processes"
+msgstr "Autentikasi diperlukan untuk mengontrol proses superuser atau pengguna lainnya"
+
+#: data/resources/ui/dialogs/app_dialog.ui:7 data/resources/ui/pages/applications.ui:90
+#: data/resources/ui/pages/applications.ui:92
+msgid "App Information"
+msgstr "Informasi Aplikasi"
+
+#: data/resources/ui/dialogs/app_dialog.ui:70 data/resources/ui/dialogs/process_dialog.ui:48
+#: data/resources/ui/pages/battery.ui:22 data/resources/ui/pages/cpu.ui:37
+#: data/resources/ui/pages/cpu.ui:50 data/resources/ui/pages/drive.ui:22 data/resources/ui/pages/gpu.ui:22
+#: data/resources/ui/pages/memory.ui:43 data/resources/ui/pages/network.ui:22
+#: data/resources/ui/pages/npu.ui:22
+msgid "Usage"
+msgstr "Penggunaan"
+
+#: data/resources/ui/dialogs/app_dialog.ui:73 data/resources/ui/dialogs/process_dialog.ui:55
+#: data/resources/ui/dialogs/settings_dialog.ui:123 data/resources/ui/dialogs/settings_dialog.ui:215
+#: data/resources/ui/window.ui:144 data/resources/ui/window.ui:151 src/ui/pages/applications/mod.rs:432
+#: src/ui/pages/cpu.rs:131 src/ui/pages/processes/mod.rs:518 src/ui/window.rs:288
+msgid "Processor"
+msgstr "Prosesor"
+
+#: data/resources/ui/dialogs/app_dialog.ui:91 data/resources/ui/dialogs/process_dialog.ui:73
+#: data/resources/ui/dialogs/settings_dialog.ui:168 data/resources/ui/dialogs/settings_dialog.ui:280
+#: src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258 src/ui/pages/processes/mod.rs:727
+msgid "Swap"
+msgstr "Swap"
+
+#: data/resources/ui/dialogs/app_dialog.ui:100 data/resources/ui/dialogs/process_dialog.ui:78
+#: data/resources/ui/dialogs/settings_dialog.ui:128 data/resources/ui/dialogs/settings_dialog.ui:220
+#: src/ui/pages/applications/mod.rs:453 src/ui/pages/processes/mod.rs:539
+msgid "Drive Read"
+msgstr "Baca Drive"
+
+#: data/resources/ui/dialogs/app_dialog.ui:109 data/resources/ui/dialogs/process_dialog.ui:87
+#: data/resources/ui/dialogs/settings_dialog.ui:133 data/resources/ui/dialogs/settings_dialog.ui:225
+#: src/ui/pages/applications/mod.rs:468 src/ui/pages/processes/mod.rs:554
+msgid "Drive Read Total"
+msgstr "Total Baca Drive"
+
+#: data/resources/ui/dialogs/app_dialog.ui:118 data/resources/ui/dialogs/process_dialog.ui:96
+#: data/resources/ui/dialogs/settings_dialog.ui:138 data/resources/ui/dialogs/settings_dialog.ui:230
+#: src/ui/pages/applications/mod.rs:483 src/ui/pages/processes/mod.rs:569
+msgid "Drive Write"
+msgstr "Tulis Drive"
+
+#: data/resources/ui/dialogs/app_dialog.ui:127 data/resources/ui/dialogs/process_dialog.ui:105
+#: data/resources/ui/dialogs/settings_dialog.ui:143 data/resources/ui/dialogs/settings_dialog.ui:235
+#: src/ui/pages/applications/mod.rs:498 src/ui/pages/processes/mod.rs:584
+msgid "Drive Write Total"
+msgstr "Total Tulis Drive"
+
+#: data/resources/ui/dialogs/app_dialog.ui:149 data/resources/ui/dialogs/process_dialog.ui:127
+#: data/resources/ui/dialogs/settings_dialog.ui:153 data/resources/ui/dialogs/settings_dialog.ui:245
+#: src/ui/pages/applications/mod.rs:528 src/ui/pages/processes/mod.rs:614
+msgid "Video Memory"
+msgstr "Memori Video"
+
+#: data/resources/ui/dialogs/app_dialog.ui:158 data/resources/ui/dialogs/process_dialog.ui:136
+#: data/resources/ui/dialogs/settings_dialog.ui:158 data/resources/ui/dialogs/settings_dialog.ui:250
+#: src/ui/pages/applications/mod.rs:543 src/ui/pages/processes/mod.rs:629
+msgid "Video Encoder"
+msgstr "Enkoder Video"
+
+#: data/resources/ui/dialogs/app_dialog.ui:167 data/resources/ui/dialogs/process_dialog.ui:145
+#: data/resources/ui/dialogs/settings_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:255
+#: src/ui/pages/applications/mod.rs:558 src/ui/pages/processes/mod.rs:644
+msgid "Video Decoder"
+msgstr "Dekoder Video"
+
+#: data/resources/ui/dialogs/app_dialog.ui:174 data/resources/ui/dialogs/process_dialog.ui:179
+#: data/resources/ui/pages/battery.ui:33 data/resources/ui/pages/cpu.ui:83
+#: data/resources/ui/pages/drive.ui:54 data/resources/ui/pages/gpu.ui:74
+#: data/resources/ui/pages/memory.ui:60 data/resources/ui/pages/network.ui:51
+#: data/resources/ui/pages/npu.ui:77
+msgid "Properties"
+msgstr "Properti"
+
+#: data/resources/ui/dialogs/app_dialog.ui:180
+msgid "ID"
+msgstr "ID"
+
+#: data/resources/ui/dialogs/app_dialog.ui:190 data/resources/ui/dialogs/process_dialog.ui:195
+msgid "Running Since"
+msgstr "Berjalan Sejak"
+
+#: data/resources/ui/dialogs/app_dialog.ui:198
+msgid "Running Processes"
+msgstr "Proses Sedang Berjalan"
+
+#: data/resources/ui/dialogs/app_dialog.ui:207 data/resources/ui/dialogs/process_dialog.ui:231
+msgid "Containerized"
+msgstr "Dalam Kontainer"
+
+#: data/resources/ui/dialogs/process_dialog.ui:7 data/resources/ui/pages/processes.ui:151
+#: data/resources/ui/pages/processes.ui:153
+msgid "Process Information"
+msgstr "Informasi Proses"
+
+#: data/resources/ui/dialogs/process_dialog.ui:154 data/resources/ui/dialogs/settings_dialog.ui:260
+#: src/ui/pages/processes/mod.rs:659
+msgid "Total CPU Time"
+msgstr "Total Waktu CPU"
+
+#: data/resources/ui/dialogs/process_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:265
+#: src/ui/pages/processes/mod.rs:673
+msgid "User CPU Time"
+msgstr "Waktu CPU Pengguna"
+
+#: data/resources/ui/dialogs/process_dialog.ui:172 data/resources/ui/dialogs/settings_dialog.ui:270
+#: src/ui/pages/processes/mod.rs:687
+msgid "System CPU Time"
+msgstr "Waktu CPU Sistem"
+
+#: data/resources/ui/dialogs/process_dialog.ui:186 data/resources/ui/dialogs/settings_dialog.ui:200
+#: src/ui/pages/processes/mod.rs:475
+msgid "Process ID"
+msgstr "ID Proses"
+
+#: data/resources/ui/dialogs/process_dialog.ui:204 data/resources/ui/dialogs/settings_dialog.ui:290
+#: src/ui/pages/processes/mod.rs:757
+msgid "Commandline"
+msgstr "Baris perintah"
+
+#: data/resources/ui/dialogs/process_dialog.ui:213 data/resources/ui/dialogs/settings_dialog.ui:205
+#: src/ui/pages/processes/mod.rs:489
+msgid "User"
+msgstr "Pengguna"
+
+#: data/resources/ui/dialogs/process_dialog.ui:222
+msgid "Control Group"
+msgstr "Kelompok Kontrol"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:7 data/resources/ui/pages/processes.ui:138
+#: data/resources/ui/pages/processes.ui:140
+msgid "Process Options"
+msgstr "Opsi Proses"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:29
+msgid "Apply"
+msgstr "Terapkan"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:71
+msgid "Niceness"
+msgstr "Nilai Nice"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:72
+msgid ""
+"The priority of a process is given by its niceness. A lower niceness value correspond to a higher "
+"priority."
+msgstr ""
+"Prioritas suatu proses ditentukan oleh nilai nice-nya. Nilai nice yang lebih rendah menunjukkan "
+"prioritas yang lebih tinggi."
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:86 data/resources/ui/dialogs/settings_dialog.ui:275
+#: src/ui/pages/processes/mod.rs:701
+msgid "Priority"
+msgstr "Prioritas"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:90
+msgctxt "process priority"
+msgid "Very High"
+msgstr "Sangat Tinggi"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:91
+msgctxt "process priority"
+msgid "High"
+msgstr "Tinggi"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:92
+msgctxt "process priority"
+msgid "Normal"
+msgstr "Normal"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:93
+msgctxt "process priority"
+msgid "Low"
+msgstr "Rendah"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:94
+msgctxt "process priority"
+msgid "Very Low"
+msgstr "Sangat Rendah"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:104
+msgid "Processor Affinity"
+msgstr "Afinitas Prosesor"
+
+#: data/resources/ui/dialogs/process_options_dialog.ui:110
+msgid "Toggle All"
+msgstr "Jungkitkan Semua"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:7
+msgid "General"
+msgstr "Umum"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:10
+msgid "Units"
+msgstr "Unit"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:13
+msgid "Data Unit Prefix"
+msgstr "Awalan Satuan Data"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:17
+msgid "Decimal"
+msgstr "Desimal"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:18
+msgid "Binary"
+msgstr "Biner"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:26
+msgid "Show Network Speeds in Bits per Second"
+msgstr "Tampilkan Kecepatan Jaringan dalam Bit per Detik"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:31
+msgid "Temperature Unit"
+msgstr "Satuan Suhu"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:35
+msgid "Celsius"
+msgstr "Celsius"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:36
+msgid "Kelvin"
+msgstr "Kelvin"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:37
+msgid "Fahrenheit"
+msgstr "Fahrenheit"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:47
+msgid "User Interface"
+msgstr "Antarmuka Pengguna"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:50
+msgid "Refresh Speed"
+msgstr "Kecepatan Penyegaran"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:51
+msgid "Higher refresh speeds can lead to higher processor usage"
+msgstr "Kecepatan penyegaran yang lebih tinggi dapat menyebabkan penggunaan prosesor yang lebih tinggi"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:55
+msgctxt "UI refresh speed"
+msgid "Very Slow"
+msgstr "Sangat Lambat"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:56
+msgctxt "UI refresh speed"
+msgid "Slow"
+msgstr "Lambat"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:57
+msgctxt "UI refresh speed"
+msgid "Normal"
+msgstr "Normal"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:58
+msgctxt "UI refresh speed"
+msgid "Fast"
+msgstr "Cepat"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:59
+msgctxt "UI refresh speed"
+msgid "Very Fast"
+msgstr "Sangat Cepat"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:67
+msgid "Show Graph Grids"
+msgstr "Tampilkan Kisi Grafik"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:72
+msgid "Graph Data Points"
+msgstr "Titik Data Grafik"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:88
+msgid "Sidebar Meter Type"
+msgstr "Jenis Meteran Bilah Sisi"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:92
+msgid "Bar"
+msgstr "Bilah"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:93
+msgid "Graph"
+msgstr "Grafik"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:101
+msgid "Normalize Processor Usage"
+msgstr "Normalisasikan Penggunaan Prosesor"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:102
+msgid "If enabled, the total usage of all cores will be divided by the amount of cores"
+msgstr "Jika diaktifkan, total penggunaan semua inti akan dibagi dengan banyaknya inti"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:112 data/resources/ui/window.ui:64
+#: data/resources/ui/window.ui:71 src/ui/pages/applications/mod.rs:138
+msgid "Apps"
+msgstr "Apps"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:115 data/resources/ui/dialogs/settings_dialog.ui:197
+msgid "Information Columns"
+msgstr "Kolom Informasi"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:173 data/resources/ui/dialogs/settings_dialog.ui:285
+#: src/ui/pages/applications/mod.rs:588 src/ui/pages/processes/mod.rs:742
+msgid "Combined Memory"
+msgstr "Memori Gabungan"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:183 data/resources/ui/window.ui:104
+#: data/resources/ui/window.ui:111 src/ui/pages/processes/mod.rs:180
+msgid "Processes"
+msgstr "Proses"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:186 data/resources/ui/pages/cpu.ui:22
+#: data/resources/ui/pages/memory.ui:31 data/resources/ui/pages/processes.ui:56
+msgid "Options"
+msgstr "Opsi"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:189
+msgid "Show Niceness Values"
+msgstr "Tunjukkan Nilai Nice"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:190
+msgid "Display priorities as niceness to allow for more fine-grained adjustments"
+msgstr "Prioritas tampilan sebagai nilai nice untuk memungkinkan penyesuaian yang lebih detail"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:300
+msgid "Devices"
+msgstr "Peranti"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:303
+msgid "Drives"
+msgstr "Drive"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:306
+msgid "Show Virtual Drives"
+msgstr "Tampilkan Drive Virtual"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:307
+msgid "Virtual drives are for example ZFS volumes or mapped devices"
+msgstr "Drive virtual misalnya adalah volume ZFS atau perangkat yang dipetakan"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:317
+msgid "Show Virtual Network Interfaces"
+msgstr "Tampilkan Antarmuka Jaringan Virtual"
+
+#: data/resources/ui/dialogs/settings_dialog.ui:318
+msgid "Virtual network interfaces are for example bridges or VPN tunnels"
+msgstr "Antarmuka jaringan virtual misalnya berupa bridge atau tunnel VPN"
+
+#: data/resources/ui/pages/applications.ui:6 data/resources/ui/pages/applications.ui:26
+#: src/ui/pages/applications/mod.rs:1051
+msgid "Kill App"
+msgstr "Matikan Aplikasi"
+
+#: data/resources/ui/pages/applications.ui:10 data/resources/ui/pages/applications.ui:30
+#: src/ui/pages/applications/mod.rs:1050
+msgid "Halt App"
+msgstr "Hentikan Aplikasi"
+
+#: data/resources/ui/pages/applications.ui:14 data/resources/ui/pages/applications.ui:34
+#: src/ui/pages/applications/mod.rs:1052
+msgid "Continue App"
+msgstr "Lanjutkan Aplikasi"
+
+#: data/resources/ui/pages/applications.ui:22 data/resources/ui/pages/applications.ui:101
+#: src/ui/pages/applications/mod.rs:1049
+msgid "End App"
+msgstr "Akhiri Aplikasi"
+
+#: data/resources/ui/pages/applications.ui:40 data/resources/ui/pages/processes.ui:62
+msgid "Information"
+msgstr "Informasi"
+
+#: data/resources/ui/pages/applications.ui:59
+msgid "Search applications"
+msgstr "Cari aplikasi"
+
+#: data/resources/ui/pages/battery.ui:36
+msgid "Battery Health"
+msgstr "Kesehatan Baterai"
+
+#: data/resources/ui/pages/battery.ui:45
+msgid "Design Capacity"
+msgstr "Kapasitas Desain"
+
+#: data/resources/ui/pages/battery.ui:54
+msgid "Charge Cycles"
+msgstr "Siklus Pengisian Daya"
+
+#: data/resources/ui/pages/battery.ui:63
+msgid "Technology"
+msgstr "Teknologi"
+
+#: data/resources/ui/pages/battery.ui:72 data/resources/ui/pages/gpu.ui:81
+#: data/resources/ui/pages/network.ui:58 data/resources/ui/pages/npu.ui:84
+msgid "Manufacturer"
+msgstr "Manufaktur"
+
+#: data/resources/ui/pages/battery.ui:81
+msgid "Model Name"
+msgstr "Nama Model"
+
+#: data/resources/ui/pages/battery.ui:90 data/resources/ui/pages/drive.ui:66
+msgid "Device"
+msgstr "Peranti"
+
+#: data/resources/ui/pages/cpu.ui:26
+msgid "Show Usages of Logical CPUs"
+msgstr "Tampilkan Penggunaan CPU Logis"
+
+#: data/resources/ui/pages/cpu.ui:75 data/resources/ui/pages/gpu.ui:66 data/resources/ui/pages/npu.ui:69
+msgid "Sensors"
+msgstr "Sensor"
+
+#: data/resources/ui/pages/cpu.ui:90
+msgid "Max Frequency"
+msgstr "Frekuensi Maks"
+
+#: data/resources/ui/pages/cpu.ui:99
+msgid "Logical Cores"
+msgstr "Inti Logis"
+
+#: data/resources/ui/pages/cpu.ui:108
+msgid "Physical Cores"
+msgstr "Inti Fisik"
+
+#: data/resources/ui/pages/cpu.ui:117
+msgid "Sockets"
+msgstr "Soket"
+
+#: data/resources/ui/pages/cpu.ui:126
+msgid "Uptime"
+msgstr "Waktu nyala"
+
+#: data/resources/ui/pages/cpu.ui:135
+msgid "Virtualization"
+msgstr "Virtualisasi"
+
+#: data/resources/ui/pages/cpu.ui:144
+msgid "Architecture"
+msgstr "Arsitektur"
+
+#: data/resources/ui/pages/drive.ui:38
+msgid "Total Read"
+msgstr "Total Dibaca"
+
+#: data/resources/ui/pages/drive.ui:47
+msgid "Total Written"
+msgstr "Total Ditulis"
+
+#: data/resources/ui/pages/drive.ui:57 data/resources/ui/pages/memory.ui:90
+msgid "Type"
+msgstr "Tipe"
+
+#: data/resources/ui/pages/drive.ui:75
+msgid "Capacity"
+msgstr "Kapasitas"
+
+#: data/resources/ui/pages/drive.ui:84
+msgid "Writable"
+msgstr "Dapat Ditulisi"
+
+#: data/resources/ui/pages/drive.ui:93
+msgid "Removable"
+msgstr "Dapat Dilepas"
+
+#. Translators: "Link" refers to something like "PCIe 4.0 ×16"
+#: data/resources/ui/pages/drive.ui:102 data/resources/ui/pages/gpu.ui:113
+#: data/resources/ui/pages/network.ui:103 data/resources/ui/pages/npu.ui:116
+msgid "Link"
+msgstr "Link"
+
+#: data/resources/ui/pages/gpu.ui:37
+msgid "GPU Frequency"
+msgstr "Frekuensi GPU"
+
+#: data/resources/ui/pages/gpu.ui:50
+msgid "Video Memory Frequency"
+msgstr "Frekuensi Memori Video"
+
+#: data/resources/ui/pages/gpu.ui:55 data/resources/ui/pages/npu.ui:58 src/ui/pages/battery.rs:220
+#: src/ui/pages/battery.rs:279
+msgid "Power Usage"
+msgstr "Penggunaan Daya"
+
+#: data/resources/ui/pages/gpu.ui:90 data/resources/ui/pages/npu.ui:93
+msgid "PCI Slot"
+msgstr "Slot PCI"
+
+#: data/resources/ui/pages/gpu.ui:99 data/resources/ui/pages/network.ui:67
+#: data/resources/ui/pages/npu.ui:102
+msgid "Driver Used"
+msgstr "Driver yang Digunakan"
+
+#: data/resources/ui/pages/gpu.ui:108 data/resources/ui/pages/npu.ui:111
+msgid "Max Power Cap"
+msgstr "Batas Daya Maks"
+
+#: data/resources/ui/pages/memory.ui:9
+msgid "You need to authenticate to see memory properties"
+msgstr "Anda perlu melakukan otentikasi untuk melihat properti memori"
+
+#: data/resources/ui/pages/memory.ui:10
+msgid "Authenticate"
+msgstr "Autentikasikan"
+
+#: data/resources/ui/pages/memory.ui:35
+msgid "Show Swap Devices"
+msgstr "Tampilkan Perangkat Swap"
+
+#: data/resources/ui/pages/memory.ui:54
+msgid "Swap Devices"
+msgstr "Perangkat Swap"
+
+#: data/resources/ui/pages/memory.ui:63
+msgid "Slots Used"
+msgstr "Slot yang Digunakan"
+
+#: data/resources/ui/pages/memory.ui:72
+msgid "Speed"
+msgstr "Kecepatan"
+
+#: data/resources/ui/pages/memory.ui:81
+msgid "Form Factor"
+msgstr "Faktor Bentuk"
+
+#: data/resources/ui/pages/memory.ui:99
+msgid "Type Detail"
+msgstr "Detail Tipe"
+
+#: data/resources/ui/pages/network.ui:35
+msgid "Total Received"
+msgstr "Total Diterima"
+
+#: data/resources/ui/pages/network.ui:44
+msgid "Total Sent"
+msgstr "Total Dikirim"
+
+#: data/resources/ui/pages/network.ui:76
+msgid "Interface"
+msgstr "Antarmuka"
+
+#: data/resources/ui/pages/network.ui:85
+msgid "Hardware Address"
+msgstr "Alamat Perangkat Keras"
+
+#: data/resources/ui/pages/network.ui:94
+msgid "Network Name"
+msgstr "Nama Jaringan"
+
+#: data/resources/ui/pages/network.ui:112
+msgid "Link Speed"
+msgstr "Kecepatan Link"
+
+#: data/resources/ui/pages/npu.ui:31
+msgid "NPU Frequency"
+msgstr "Frekuensi NPU"
+
+#: data/resources/ui/pages/npu.ui:40
+msgid "Performance"
+msgstr "Kinerja"
+
+#: data/resources/ui/pages/npu.ui:53
+msgid "Memory Frequency"
+msgstr "Frekuensi Memori"
+
+#: data/resources/ui/pages/processes.ui:6 data/resources/ui/pages/processes.ui:42
+#: src/ui/pages/processes/mod.rs:1340
+msgid "Kill Process"
+msgstr "Matikan Proses"
+
+#: data/resources/ui/pages/processes.ui:10 data/resources/ui/pages/processes.ui:46
+#: src/ui/pages/processes/mod.rs:1339
+msgid "Halt Process"
+msgstr "Hentikan Proses"
+
+#: data/resources/ui/pages/processes.ui:14 data/resources/ui/pages/processes.ui:50
+#: src/ui/pages/processes/mod.rs:1341
+msgid "Continue Process"
+msgstr "Lanjutkan Proses"
+
+#: data/resources/ui/pages/processes.ui:22 data/resources/ui/pages/processes.ui:74
+msgid "Kill Processes"
+msgstr "Matikan Proses"
+
+#: data/resources/ui/pages/processes.ui:26 data/resources/ui/pages/processes.ui:78
+msgid "Halt Processes"
+msgstr "Hentikan Proses"
+
+#: data/resources/ui/pages/processes.ui:30 data/resources/ui/pages/processes.ui:82
+msgid "Continue Processes"
+msgstr "Lanjutkan Proses"
+
+#: data/resources/ui/pages/processes.ui:38 data/resources/ui/pages/processes.ui:162
+#: src/ui/pages/processes/mod.rs:792 src/ui/pages/processes/mod.rs:1338
+msgid "End Process"
+msgstr "Akhiri Proses"
+
+#: data/resources/ui/pages/processes.ui:70 src/ui/pages/processes/mod.rs:796
+msgid "End Processes"
+msgstr "Akhiri Proses"
+
+#: data/resources/ui/pages/processes.ui:107
+msgid "Search processes"
+msgstr "Cari proses"
+
+#: data/resources/ui/shortcuts.ui:6
+msgctxt "shortcut window"
+msgid "General"
+msgstr "Umum"
+
+#: data/resources/ui/shortcuts.ui:9
+msgctxt "shortcut window"
+msgid "Preferences"
+msgstr "Preferensi"
+
+#: data/resources/ui/shortcuts.ui:15
+msgctxt "shortcut window"
+msgid "Show Shortcuts"
+msgstr "Tampilkan Pintasan"
+
+#: data/resources/ui/shortcuts.ui:21
+msgctxt "shortcut window"
+msgid "Quit"
+msgstr "Keluar"
+
+#: data/resources/ui/shortcuts.ui:27
+msgctxt "shortcut window"
+msgid "Toggle Sidebar"
+msgstr "Jungkitkan Bilah Sisi"
+
+#: data/resources/ui/shortcuts.ui:33
+msgctxt "shortcut window"
+msgid "Open Context Menu"
+msgstr "Buka Menu Konteks"
+
+#: data/resources/ui/shortcuts.ui:41
+msgctxt "shortcut window"
+msgid "Apps/Processes"
+msgstr "Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:44
+msgctxt "shortcut window"
+msgid "Toggle Search Field"
+msgstr "Jungkitkan Kolom Pencarian"
+
+#: data/resources/ui/shortcuts.ui:50
+msgctxt "shortcut window"
+msgid "End App/Process"
+msgstr "Akhiri Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:56
+msgctxt "shortcut window"
+msgid "Kill App/Process"
+msgstr "Matikan Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:62
+msgctxt "shortcut window"
+msgid "Halt App/Process"
+msgstr "Hentikan Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:68
+msgctxt "shortcut window"
+msgid "Continue App/Process"
+msgstr "Lanjutkan Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:74
+msgctxt "shortcut window"
+msgid "Show Information for App/Process"
+msgstr "Tampilkan Informasi untuk Aplikasi/Proses"
+
+#: data/resources/ui/shortcuts.ui:80
+msgctxt "shortcut window"
+msgid "Show Process Options"
+msgstr "Tampilkan Opsi Proses"
+
+#: data/resources/ui/window.ui:6
+msgid "_Preferences"
+msgstr "_Preferensi"
+
+#: data/resources/ui/window.ui:10
+msgid "_Keyboard Shortcuts"
+msgstr "Pintasan Papan Ti_k"
+
+#: data/resources/ui/window.ui:14
+msgid "_About Resources"
+msgstr "Tentang Sumber D_aya"
+
+#: data/resources/ui/window.ui:44
+msgid "Main Menu"
+msgstr "Menu Utama"
+
+#: data/resources/ui/window.ui:87 data/resources/ui/window.ui:127
+msgid "Search"
+msgstr "Cari"
+
+#: data/resources/ui/window.ui:89 data/resources/ui/window.ui:129
+msgid "Toggle search field"
+msgstr "Jungkitkan kolom pencarian"
+
+#. Translator credits. Replace "translator-credits" with your name/username, and optionally an email or URL.
+#. One name per line, please do not remove previous names.
+#: src/application.rs:309
+msgid "translator-credits"
+msgstr "Andika Triwidada <andika@gmail.com>, 2026."
+
+#: src/devices/app.rs:256
+msgid "System Processes"
+msgstr "Proses Sistem"
+
+#: src/devices/battery.rs:92
+msgid "Charging"
+msgstr "Mengisi"
+
+#: src/devices/battery.rs:93
+msgid "Discharging"
+msgstr "Mengosongkan"
+
+#: src/devices/battery.rs:94
+msgid "Empty"
+msgstr "Kosong"
+
+#: src/devices/battery.rs:95
+msgid "Full"
+msgstr "Penuh"
+
+#: src/devices/battery.rs:96
+msgid "Unknown"
+msgstr "Tidak Diketahui"
+
+#: src/devices/battery.rs:142
+msgid "Nickel-Metal Hydride"
+msgstr "Nickel-Metal Hydride"
+
+#: src/devices/battery.rs:143
+msgid "Nickel-Cadmium"
+msgstr "Nickel-Cadmium"
+
+#: src/devices/battery.rs:144
+msgid "Nickel-Zinc"
+msgstr "Nickel-Zinc"
+
+#: src/devices/battery.rs:145
+msgid "Lead-Acid"
+msgstr "Lead-Acid"
+
+#: src/devices/battery.rs:146
+msgid "Lithium-Ion"
+msgstr "Lithium-Ion"
+
+#: src/devices/battery.rs:147
+msgid "Lithium Iron Phosphate"
+msgstr "Lithium Iron Phosphate"
+
+#: src/devices/battery.rs:148
+msgid "Lithium Polymer"
+msgstr "Lithium Polymer"
+
+#: src/devices/battery.rs:149
+msgid "Rechargeable Alkaline Managanese"
+msgstr "Rechargeable Alkaline Managanese"
+
+#: src/devices/battery.rs:150 src/devices/drive.rs:136 src/devices/gpu/mod.rs:279
+#: src/devices/gpu/mod.rs:289 src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167
+#: src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266 src/ui/dialogs/app_dialog.rs:145
+#: src/ui/dialogs/process_dialog.rs:133 src/ui/dialogs/process_dialog.rs:137
+#: src/ui/dialogs/process_dialog.rs:146 src/ui/dialogs/process_dialog.rs:148
+#: src/ui/dialogs/process_dialog.rs:171 src/ui/dialogs/process_dialog.rs:178
+#: src/ui/dialogs/process_dialog.rs:185 src/ui/dialogs/process_dialog.rs:192
+#: src/ui/pages/applications/mod.rs:459 src/ui/pages/applications/mod.rs:489 src/ui/pages/battery.rs:208
+#: src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234 src/ui/pages/battery.rs:237
+#: src/ui/pages/battery.rs:272 src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281
+#: src/ui/pages/cpu.rs:287 src/ui/pages/cpu.rs:293 src/ui/pages/cpu.rs:299 src/ui/pages/cpu.rs:303
+#: src/ui/pages/cpu.rs:306 src/ui/pages/cpu.rs:344 src/ui/pages/drive.rs:375 src/ui/pages/gpu.rs:250
+#: src/ui/pages/gpu.rs:257 src/ui/pages/gpu.rs:318 src/ui/pages/gpu.rs:321 src/ui/pages/gpu.rs:332
+#: src/ui/pages/gpu.rs:346 src/ui/pages/memory.rs:289 src/ui/pages/memory.rs:290 src/ui/pages/memory.rs:294
+#: src/ui/pages/memory.rs:295 src/ui/pages/memory.rs:299 src/ui/pages/memory.rs:300
+#: src/ui/pages/memory.rs:328 src/ui/pages/network.rs:253 src/ui/pages/network.rs:260
+#: src/ui/pages/network.rs:267 src/ui/pages/network.rs:273 src/ui/pages/network.rs:276
+#: src/ui/pages/network.rs:286 src/ui/pages/network.rs:295 src/ui/pages/network.rs:304
+#: src/ui/pages/network.rs:383 src/ui/pages/network.rs:397 src/ui/pages/processes/mod.rs:545
+#: src/ui/pages/processes/mod.rs:560 src/ui/pages/processes/mod.rs:575 src/ui/pages/processes/mod.rs:590
+#: src/ui/pages/processes/mod.rs:714 src/ui/pages/processes/mod.rs:716 src/utils/units.rs:354
+msgid "N/A"
+msgstr "T/T"
+
+#: src/devices/battery.rs:252 src/ui/pages/battery.rs:105
+msgid "Battery"
+msgstr "Baterai"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/battery.rs:255
+#, fuzzy, rust-format
+msgid "{} Battery"
+msgstr "Baterai {}"
+
+#: src/devices/drive.rs:128 src/devices/drive.rs:207
+msgid "CD/DVD/Blu-ray Drive"
+msgstr "Drive CD/DVD/Blu-ray"
+
+#: src/devices/drive.rs:129
+msgid "eMMC Storage"
+msgstr "Penyimpanan eMMC"
+
+#: src/devices/drive.rs:130
+msgid "Flash Storage"
+msgstr "Penyimpanan Flash"
+
+#: src/devices/drive.rs:131 src/devices/drive.rs:208
+msgid "Floppy Drive"
+msgstr "Drive Floppy"
+
+#: src/devices/drive.rs:132
+msgid "Hard Disk Drive"
+msgstr "Hard Disk Drive"
+
+#: src/devices/drive.rs:133
+msgid "Loop Device"
+msgstr "Perangkat Loop"
+
+#: src/devices/drive.rs:134
+msgid "Mapped Device"
+msgstr "Perangkat yang Dipetakan"
+
+#: src/devices/drive.rs:135
+msgid "NVMe Drive"
+msgstr "Drive NVMe"
+
+#: src/devices/drive.rs:137
+msgid "Software Raid"
+msgstr "Raid Perangkat Lunak"
+
+#: src/devices/drive.rs:138
+msgid "RAM Disk"
+msgstr "Disk RAM"
+
+#: src/devices/drive.rs:139
+msgid "Solid State Drive"
+msgstr "Solid State Drive"
+
+#: src/devices/drive.rs:140
+msgid "ZFS Volume"
+msgstr "Volume ZFS"
+
+#: src/devices/drive.rs:141
+msgid "Compressed RAM Disk (zram)"
+msgstr "Disk RAM Terkompresi (zram)"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:209
+#, fuzzy, rust-format
+msgid "{} Loop Device"
+msgstr "Perangkat Loop {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:210
+#, fuzzy, rust-format
+msgid "{} Mapped Device"
+msgstr "Perangkat yang Dipetakan {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:211
+#, fuzzy, rust-format
+msgid "{} RAID"
+msgstr "RAID {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:212
+#, fuzzy, rust-format
+msgid "{} RAM Disk"
+msgstr "RAM Disk {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:213
+#, fuzzy, rust-format
+msgid "{} zram Device"
+msgstr "Perangkat zram {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:214
+#, fuzzy, rust-format
+msgid "{} ZFS Volume"
+msgstr "Volume ZFS {}"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/devices/drive.rs:215
+#, fuzzy, rust-format
+msgid "{} Drive"
+msgstr "Drive {}"
+
+#: src/devices/link/wifi.rs:156
+#, rust-format
+msgid "Receive: {}"
+msgstr "Terima: {}"
+
+#: src/devices/link/wifi.rs:157
+#, rust-format
+msgid "Send: {}"
+msgstr "Kirim: {}"
+
+#: src/devices/network.rs:131
+msgid "Bluetooth Tether"
+msgstr "Tether Bluetooth"
+
+#: src/devices/network.rs:132
+msgid "Network Bridge"
+msgstr "Bridge Jaringan"
+
+#: src/devices/network.rs:133
+msgid "Ethernet Connection"
+msgstr "Koneksi Ethernet"
+
+#: src/devices/network.rs:134
+msgid "Docker Bridge"
+msgstr "Bridge Docker"
+
+#: src/devices/network.rs:135
+msgid "InfiniBand Connection"
+msgstr "Koneksi InfiniBand"
+
+#: src/devices/network.rs:136
+msgid "Incus Bridge"
+msgstr "Bridge Incus"
+
+#: src/devices/network.rs:137
+msgid "LXC Bridge"
+msgstr "Bridge LXC"
+
+#: src/devices/network.rs:138
+msgid "LXD Bridge"
+msgstr "Bridge LXD"
+
+#: src/devices/network.rs:139
+msgid "Serial Line IP Connection"
+msgstr "Serial Line IP Connection"
+
+#: src/devices/network.rs:140
+msgid "VM Network Interface"
+msgstr "Antarmuka Jaringan VM"
+
+#: src/devices/network.rs:141
+msgid "Virtual Ethernet Device"
+msgstr "Perangkat Ethernet Virtual"
+
+#: src/devices/network.rs:142
+msgid "VM Network Bridge"
+msgstr "Bridge Jaringan VM"
+
+#: src/devices/network.rs:143
+msgid "VPN Tunnel"
+msgstr "Tunnel VPN"
+
+#: src/devices/network.rs:144
+msgid "VPN Tunnel (WireGuard)"
+msgstr "Tunnel VPN (WireGuard)"
+
+#: src/devices/network.rs:145
+msgid "Wi-Fi Connection"
+msgstr "Koneksi Wi-Fi"
+
+#: src/devices/network.rs:146
+msgid "WWAN Connection"
+msgstr "Koneksi WWAN"
+
+#: src/devices/network.rs:147 src/ui/pages/network.rs:128
+msgid "Network Interface"
+msgstr "Antarmuka Jaringan"
+
+# perlu dijalankan/periksa kode untuk melihat konteks, apakah {} diletakkan di depan atau belakang
+#: src/ui/dialogs/process_options_dialog.rs:146 src/ui/pages/cpu.rs:260 src/ui/pages/cpu.rs:421
+#: src/ui/pages/cpu.rs:425
+#, fuzzy, rust-format
+msgid "CPU {}"
+msgstr "CPU {}"
+
+#: src/ui/pages/applications/application_entry.rs:161 src/ui/pages/processes/process_entry.rs:186
+msgid "No"
+msgstr "Tidak"
+
+#: src/ui/pages/applications/application_entry.rs:162 src/ui/pages/processes/process_entry.rs:187
+msgid "Yes (AppImage)"
+msgstr "Ya (AppImage)"
+
+#: src/ui/pages/applications/application_entry.rs:163 src/ui/pages/processes/process_entry.rs:188
+msgid "Yes (Flatpak)"
+msgstr "Ya (Flatpak)"
+
+#. Translators: "Portable" is the name of the containerization method used, please keep it as is
+#: src/ui/pages/applications/application_entry.rs:165 src/ui/pages/processes/process_entry.rs:190
+msgid "Yes (Portable)"
+msgstr "Ya (Portabel)"
+
+#: src/ui/pages/applications/application_entry.rs:166 src/ui/pages/processes/process_entry.rs:191
+msgid "Yes (Snap)"
+msgstr "Ya (Snap)"
+
+#: src/ui/pages/applications/mod.rs:850
+#, rust-format
+msgid "Running Apps: {}"
+msgstr "Aplikasi Berjalan: {}"
+
+#: src/ui/pages/applications/mod.rs:890 src/ui/pages/processes/mod.rs:1143
+msgid "Cancel"
+msgstr "Batal"
+
+#: src/ui/pages/applications/mod.rs:936
+msgid "App"
+msgstr "Aplikasi"
+
+#: src/ui/pages/applications/mod.rs:1027 src/ui/pages/processes/mod.rs:1287
+#, rust-format
+msgid "End {}?"
+msgstr "Akhiri {}?"
+
+#: src/ui/pages/applications/mod.rs:1028 src/ui/pages/processes/mod.rs:1288
+#, rust-format
+msgid "Halt {}?"
+msgstr "Hentikan {}?"
+
+#: src/ui/pages/applications/mod.rs:1029 src/ui/pages/processes/mod.rs:1289
+#, rust-format
+msgid "Kill {}?"
+msgstr "Matikan {}?"
+
+#: src/ui/pages/applications/mod.rs:1030 src/ui/pages/processes/mod.rs:1290
+#, rust-format
+msgid "Continue {}?"
+msgstr "Lanjutkan {}?"
+
+#: src/ui/pages/applications/mod.rs:1036 src/ui/pages/processes/mod.rs:1325
+msgid "Unsaved work might be lost"
+msgstr "Pekerjaan yang belum disimpan mungkin akan hilang"
+
+#: src/ui/pages/applications/mod.rs:1038
+msgid ""
+"Halting an app can come with serious risks such as losing data and security implications. Use with "
+"caution."
+msgstr ""
+"Menghentikan aplikasi dapat menimbulkan risiko serius seperti kehilangan data dan implikasi keamanan. "
+"Gunakan dengan hati-hati."
+
+#: src/ui/pages/applications/mod.rs:1041
+msgid ""
+"Killing an app can come with serious risks such as losing data and security implications. Use with "
+"caution."
+msgstr ""
+"Mematikan sementara sebuah aplikasi dapat menimbulkan risiko serius seperti kehilangan data dan "
+"implikasi keamanan. Gunakan dengan hati-hati."
+
+#: src/ui/pages/battery.rs:213 src/ui/pages/battery.rs:259
+msgid "Battery Charge"
+msgstr "Muatan Baterai"
+
+#: src/ui/pages/cpu.rs:245 src/ui/pages/gpu.rs:217
+msgid "Total Usage"
+msgstr "Total Penggunaan"
+
+#: src/ui/pages/cpu.rs:274 src/ui/pages/cpu.rs:440 src/ui/pages/gpu.rs:244
+msgid "Temperature"
+msgstr "Temperatur"
+
+#: src/ui/pages/drive.rs:128
+msgid "Drive"
+msgstr "Drive"
+
+#: src/ui/pages/drive.rs:238
+msgid "Drive Activity"
+msgstr "Aktivitas Drive"
+
+#: src/ui/pages/drive.rs:245 src/ui/pages/drive.rs:379
+msgid "Read Speed"
+msgstr "Kecepatan Baca"
+
+#: src/ui/pages/drive.rs:249 src/ui/pages/drive.rs:380
+msgid "Write Speed"
+msgstr "Kecepatan Tulis"
+
+#: src/ui/pages/gpu.rs:225
+msgid "Video Encoder/Decoder Usage"
+msgstr "Penggunaan Enkoder/Decoder Video"
+
+#: src/ui/pages/gpu.rs:231
+msgid "Video Encoder Usage"
+msgstr "Penggunaan Enkoder Video"
+
+#: src/ui/pages/gpu.rs:236
+msgid "Video Decoder Usage"
+msgstr "Penggunaan Dekoder Video"
+
+#: src/ui/pages/gpu.rs:241
+msgid "Video Memory Usage"
+msgstr "Penggunaan Memori Video"
+
+#: src/ui/pages/memory.rs:324
+#, rust-format
+msgid "{} of {}"
+msgstr "{} dari {}"
+
+#: src/ui/pages/memory.rs:327
+#, rust-format
+msgid "{} MT/s"
+msgstr "{} MT/s"
+
+#: src/ui/pages/memory.rs:418
+msgid "Memory Usage"
+msgstr "Penggunaan Memori"
+
+#: src/ui/pages/memory.rs:484
+#, rust-format
+msgid "{} · {} · Priority: {}"
+msgstr "{} · {} · Prioritas: {}"
+
+#: src/ui/pages/memory.rs:505
+msgid "Swap Usage"
+msgstr "Penggunaan Swap"
+
+#: src/ui/pages/network.rs:242 src/ui/pages/network.rs:407
+msgid "Receiving"
+msgstr "Menerima"
+
+#: src/ui/pages/network.rs:246 src/ui/pages/network.rs:408
+msgid "Sending"
+msgstr "Mengirim"
+
+#: src/ui/pages/processes/mod.rs:1094
+#, rust-format
+msgid "Running Processes: {}"
+msgstr "Proses Berjalan: {}"
+
+#: src/ui/pages/processes/mod.rs:1192
+msgid "Process"
+msgstr "Proses"
+
+#: src/ui/pages/processes/mod.rs:1297
+#, rust-format
+msgid "End process?"
+msgid_plural "End {} processes?"
+msgstr[0] "Akhiri {} proses?"
+
+#: src/ui/pages/processes/mod.rs:1303
+#, rust-format
+msgid "Halt process?"
+msgid_plural "Halt {} processes?"
+msgstr[0] "Hentikan {} proses?"
+
+#: src/ui/pages/processes/mod.rs:1309 src/ui/pages/processes/mod.rs:1315
+#, rust-format
+msgid "Kill process?"
+msgid_plural "Kill {} processes?"
+msgstr[0] "Matikan {} proses?"
+
+#: src/ui/pages/processes/mod.rs:1327
+msgid ""
+"Halting a process can come with serious risks such as losing data and security implications. Use with "
+"caution."
+msgstr ""
+"Menghentikan suatu proses dapat menimbulkan risiko serius seperti kehilangan data dan implikasi "
+"keamanan. Gunakan dengan hati-hati."
+
+#: src/ui/pages/processes/mod.rs:1330
+msgid ""
+"Killing a process can come with serious risks such as losing data and security implications. Use with "
+"caution."
+msgstr ""
+"Mematikan suatu proses secara paksa dapat menimbulkan risiko serius seperti kehilangan data dan "
+"implikasi keamanan. Gunakan dengan hati-hati."
+
+#: src/ui/window.rs:485
+#, rust-format
+msgid "GPU {}"
+msgstr "GPU {}"
+
+#: src/ui/window.rs:514
+#, rust-format
+msgid "NPU {}"
+msgstr "NPU {}"
+
+#: src/ui/window.rs:516
+msgid "NPU"
+msgstr "NPU"
+
+#: src/ui/window.rs:1214
+#, rust-format
+msgid "Successfully adjusted {}"
+msgstr "Berhasil disesuaikan {}"
+
+#: src/ui/window.rs:1215
+#, rust-format
+msgid "There was a problem adjusting {}"
+msgstr "Ada masalah saat menyesuaikan {}"
+
+#: src/ui/window.rs:1297
+#, rust-format
+msgid "Successfully ended {}"
+msgstr "Berhasil diakhiri {}"
+
+#: src/ui/window.rs:1298
+#, rust-format
+msgid "Successfully halted {}"
+msgstr "Berhasil dihentikan {}"
+
+#: src/ui/window.rs:1299
+#, rust-format
+msgid "Successfully killed {}"
+msgstr "Berhasil dimatikan {}"
+
+#: src/ui/window.rs:1300
+#, rust-format
+msgid "Successfully continued {}"
+msgstr "Berhasil dilanjutkan {}"
+
+#: src/ui/window.rs:1307
+#, rust-format
+msgid "Successfully ended the process"
+msgid_plural "Successfully ended {} processes"
+msgstr[0] "Berhasil mengakhiri {} proses"
+
+#: src/ui/window.rs:1313
+#, rust-format
+msgid "Successfully halted the process"
+msgid_plural "Successfully halted {} processes"
+msgstr[0] "Berhasil menghentikan {} proses"
+
+#: src/ui/window.rs:1319
+#, rust-format
+msgid "Successfully killed the process"
+msgid_plural "Successfully killed {} processes"
+msgstr[0] "Berhasil mematikan {} proses"
+
+#: src/ui/window.rs:1325
+#, rust-format
+msgid "Successfully continued the process"
+msgid_plural "Successfully continued {} processes"
+msgstr[0] "Berhasil melanjutkan {} proses"
+
+#: src/ui/window.rs:1336
+#, rust-format
+msgid "There was a problem ending a process"
+msgid_plural "There were problems ending {} processes"
+msgstr[0] "Ada masalah saat mengakhiri {} proses"
+
+#: src/ui/window.rs:1342
+#, rust-format
+msgid "There was a problem halting a process"
+msgid_plural "There were problems halting {} processes"
+msgstr[0] "Ada masalah saat menghentikan {} proses"
+
+#: src/ui/window.rs:1348
+#, rust-format
+msgid "There was a problem killing a process"
+msgid_plural "There were problems killing {} processes"
+msgstr[0] "Ada masalah saat mematikan {} proses"
+
+#: src/ui/window.rs:1354
+#, rust-format
+msgid "There was a problem continuing a process"
+msgid_plural "There were problems continuing {} processes"
+msgstr[0] "Ada masalah saat melanjutkan {} proses"
+
+#: src/ui/window.rs:1364
+#, rust-format
+msgid "There was a problem ending {}"
+msgstr "Ada masalah saat mengakhiri {}"
+
+#: src/ui/window.rs:1365
+#, rust-format
+msgid "There was a problem halting {}"
+msgstr "Ada masalah saat menghentikan {}"
+
+#: src/ui/window.rs:1366
+#, rust-format
+msgid "There was a problem killing {}"
+msgstr "Ada masalah saat mematikan {}"
+
+#: src/ui/window.rs:1367
+#, rust-format
+msgid "There was a problem continuing {}"
+msgstr "Ada masalah saat melanjutkan {}"
+
+#: src/utils/units.rs:91
+#, rust-format
+msgid "{} K"
+msgstr "{} K"
+
+#: src/utils/units.rs:93
+#, rust-format
+msgid "{} °C"
+msgstr "{} °C"
+
+#: src/utils/units.rs:95
+#, rust-format
+msgid "{} °F"
+msgstr "{} °F"
+
+#: src/utils/units.rs:122 src/utils/units.rs:136 src/utils/units.rs:156 src/utils/units.rs:170
+#, rust-format
+msgid "{} B"
+msgstr "{} B"
+
+#: src/utils/units.rs:123 src/utils/units.rs:137
+#, rust-format
+msgid "{} kB"
+msgstr "{} kB"
+
+#: src/utils/units.rs:124 src/utils/units.rs:138
+#, rust-format
+msgid "{} MB"
+msgstr "{} MB"
+
+#: src/utils/units.rs:125 src/utils/units.rs:139
+#, rust-format
+msgid "{} GB"
+msgstr "{} GB"
+
+#: src/utils/units.rs:126 src/utils/units.rs:140
+#, rust-format
+msgid "{} TB"
+msgstr "{} TB"
+
+#: src/utils/units.rs:127 src/utils/units.rs:141
+#, rust-format
+msgid "{} PB"
+msgstr "{} PB"
+
+#: src/utils/units.rs:128 src/utils/units.rs:142
+#, rust-format
+msgid "{} EB"
+msgstr "{} EB"
+
+#: src/utils/units.rs:129 src/utils/units.rs:143
+#, rust-format
+msgid "{} ZB"
+msgstr "{} ZB"
+
+#: src/utils/units.rs:130 src/utils/units.rs:144
+#, rust-format
+msgid "{} YB"
+msgstr "{} YB"
+
+#: src/utils/units.rs:131 src/utils/units.rs:145
+#, rust-format
+msgid "{} RB"
+msgstr "{} RB"
+
+#: src/utils/units.rs:132 src/utils/units.rs:146
+#, rust-format
+msgid "{} QB"
+msgstr "{} QB"
+
+#: src/utils/units.rs:157 src/utils/units.rs:171
+#, rust-format
+msgid "{} KiB"
+msgstr "{} KiB"
+
+#: src/utils/units.rs:158 src/utils/units.rs:172
+#, rust-format
+msgid "{} MiB"
+msgstr "{} MiB"
+
+#: src/utils/units.rs:159 src/utils/units.rs:173
+#, rust-format
+msgid "{} GiB"
+msgstr "{} GiB"
+
+#: src/utils/units.rs:160 src/utils/units.rs:174
+#, rust-format
+msgid "{} TiB"
+msgstr "{} TiB"
+
+#: src/utils/units.rs:161 src/utils/units.rs:175
+#, rust-format
+msgid "{} PiB"
+msgstr "{} PiB"
+
+#: src/utils/units.rs:162 src/utils/units.rs:176
+#, rust-format
+msgid "{} EiB"
+msgstr "{} EiB"
+
+#: src/utils/units.rs:163 src/utils/units.rs:177
+#, rust-format
+msgid "{} ZiB"
+msgstr "{} ZiB"
+
+#: src/utils/units.rs:164 src/utils/units.rs:178
+#, rust-format
+msgid "{} YiB"
+msgstr "{} YiB"
+
+#: src/utils/units.rs:165 src/utils/units.rs:179
+#, rust-format
+msgid "{} RiB"
+msgstr "{} RiB"
+
+#: src/utils/units.rs:166 src/utils/units.rs:180
+#, rust-format
+msgid "{} QiB"
+msgstr "{} QiB"
+
+#: src/utils/units.rs:206 src/utils/units.rs:223
+#, rust-format
+msgid "{} B/s"
+msgstr "{} B/s"
+
+#: src/utils/units.rs:207
+#, rust-format
+msgid "{} kB/s"
+msgstr "{} kB/s"
+
+#: src/utils/units.rs:208
+#, rust-format
+msgid "{} MB/s"
+msgstr "{} MB/s"
+
+#: src/utils/units.rs:209
+#, rust-format
+msgid "{} GB/s"
+msgstr "{} GB/s"
+
+#: src/utils/units.rs:210
+#, rust-format
+msgid "{} TB/s"
+msgstr "{} TB/s"
+
+#: src/utils/units.rs:211
+#, rust-format
+msgid "{} PB/s"
+msgstr "{} PB/s"
+
+#: src/utils/units.rs:212
+#, rust-format
+msgid "{} EB/s"
+msgstr "{} EB/s"
+
+#: src/utils/units.rs:213
+#, rust-format
+msgid "{} ZB/s"
+msgstr "{} ZB/s"
+
+#: src/utils/units.rs:214
+#, rust-format
+msgid "{} YB/s"
+msgstr "{} YB/s"
+
+#: src/utils/units.rs:215
+#, rust-format
+msgid "{} RB/s"
+msgstr "{} RB/s"
+
+#: src/utils/units.rs:216
+#, rust-format
+msgid "{} QB/s"
+msgstr "{} QB/s"
+
+#: src/utils/units.rs:224
+#, rust-format
+msgid "{} KiB/s"
+msgstr "{} KiB/s"
+
+#: src/utils/units.rs:225
+#, rust-format
+msgid "{} MiB/s"
+msgstr "{} MiB/s"
+
+#: src/utils/units.rs:226
+#, rust-format
+msgid "{} GiB/s"
+msgstr "{} GiB/s"
+
+#: src/utils/units.rs:227
+#, rust-format
+msgid "{} TiB/s"
+msgstr "{} TiB/s"
+
+#: src/utils/units.rs:228
+#, rust-format
+msgid "{} PiB/s"
+msgstr "{} PiB/s"
+
+#: src/utils/units.rs:229
+#, rust-format
+msgid "{} EiB/s"
+msgstr "{} EiB/s"
+
+#: src/utils/units.rs:230
+#, rust-format
+msgid "{} ZiB/s"
+msgstr "{} ZiB/s"
+
+#: src/utils/units.rs:231
+#, rust-format
+msgid "{} YiB/s"
+msgstr "{} YiB/s"
+
+#: src/utils/units.rs:232
+#, rust-format
+msgid "{} RiB/s"
+msgstr "{} RiB/s"
+
+#: src/utils/units.rs:233
+#, rust-format
+msgid "{} QiB/s"
+msgstr "{} QiB/s"
+
+#: src/utils/units.rs:247 src/utils/units.rs:264
+#, rust-format
+msgid "{} b/s"
+msgstr "{} b/s"
+
+#: src/utils/units.rs:248
+#, rust-format
+msgid "{} kb/s"
+msgstr "{} kb/s"
+
+#: src/utils/units.rs:249
+#, rust-format
+msgid "{} Mb/s"
+msgstr "{} Mb/s"
+
+#: src/utils/units.rs:250
+#, rust-format
+msgid "{} Gb/s"
+msgstr "{} Gb/s"
+
+#: src/utils/units.rs:251
+#, rust-format
+msgid "{} Tb/s"
+msgstr "{} Tb/s"
+
+#: src/utils/units.rs:252
+#, rust-format
+msgid "{} Pb/s"
+msgstr "{} Pb/s"
+
+#: src/utils/units.rs:253
+#, rust-format
+msgid "{} Eb/s"
+msgstr "{} Eb/s"
+
+#: src/utils/units.rs:254
+#, rust-format
+msgid "{} Zb/s"
+msgstr "{} Zb/s"
+
+#: src/utils/units.rs:255
+#, rust-format
+msgid "{} Yb/s"
+msgstr "{} Yb/s"
+
+#: src/utils/units.rs:256
+#, rust-format
+msgid "{} Rb/s"
+msgstr "{} Rb/s"
+
+#: src/utils/units.rs:257
+#, rust-format
+msgid "{} Qb/s"
+msgstr "{} Qb/s"
+
+#: src/utils/units.rs:265
+#, rust-format
+msgid "{} Kib/s"
+msgstr "{} Kib/s"
+
+#: src/utils/units.rs:266
+#, rust-format
+msgid "{} Mib/s"
+msgstr "{} Mib/s"
+
+#: src/utils/units.rs:267
+#, rust-format
+msgid "{} Gib/s"
+msgstr "{} Gib/s"
+
+#: src/utils/units.rs:268
+#, rust-format
+msgid "{} Tib/s"
+msgstr "{} Tib/s"
+
+#: src/utils/units.rs:269
+#, rust-format
+msgid "{} Pib/s"
+msgstr "{} Pib/s"
+
+#: src/utils/units.rs:270
+#, rust-format
+msgid "{} Eib/s"
+msgstr "{} Eib/s"
+
+#: src/utils/units.rs:271
+#, rust-format
+msgid "{} Zib/s"
+msgstr "{} Zib/s"
+
+#: src/utils/units.rs:272
+#, rust-format
+msgid "{} Yib/s"
+msgstr "{} Yib/s"
+
+#: src/utils/units.rs:273
+#, rust-format
+msgid "{} Rib/s"
+msgstr "{} Rib/s"
+
+#: src/utils/units.rs:274
+#, rust-format
+msgid "{} Qib/s"
+msgstr "{} Qib/s"
+
+#: src/utils/units.rs:281
+#, rust-format
+msgid "{} Hz"
+msgstr "{} Hz"
+
+#: src/utils/units.rs:282
+#, rust-format
+msgid "{} kHz"
+msgstr "{} kHz"
+
+#: src/utils/units.rs:283
+#, rust-format
+msgid "{} MHz"
+msgstr "{} MHz"
+
+#: src/utils/units.rs:284
+#, rust-format
+msgid "{} GHz"
+msgstr "{} GHz"
+
+#: src/utils/units.rs:285
+#, rust-format
+msgid "{} THz"
+msgstr "{} THz"
+
+#: src/utils/units.rs:286
+#, rust-format
+msgid "{} PHz"
+msgstr "{} PHz"
+
+#: src/utils/units.rs:287
+#, rust-format
+msgid "{} EHz"
+msgstr "{} EHz"
+
+#: src/utils/units.rs:288
+#, rust-format
+msgid "{} ZHz"
+msgstr "{} ZHz"
+
+#: src/utils/units.rs:289
+#, rust-format
+msgid "{} YHz"
+msgstr "{} YHz"
+
+#: src/utils/units.rs:290
+#, rust-format
+msgid "{} RHz"
+msgstr "{} RHz"
+
+#: src/utils/units.rs:291
+#, rust-format
+msgid "{} QHz"
+msgstr "{} QHz"
+
+#: src/utils/units.rs:298
+#, rust-format
+msgid "{} W"
+msgstr "{} W"
+
+#: src/utils/units.rs:299
+#, rust-format
+msgid "{} kW"
+msgstr "{} kW"
+
+#: src/utils/units.rs:300
+#, rust-format
+msgid "{} MW"
+msgstr "{} MW"
+
+#: src/utils/units.rs:301
+#, rust-format
+msgid "{} GW"
+msgstr "{} GW"
+
+#: src/utils/units.rs:302
+#, rust-format
+msgid "{} TW"
+msgstr "{} TW"
+
+#: src/utils/units.rs:303
+#, rust-format
+msgid "{} PW"
+msgstr "{} PW"
+
+#: src/utils/units.rs:304
+#, rust-format
+msgid "{} EW"
+msgstr "{} EW"
+
+#: src/utils/units.rs:305
+#, rust-format
+msgid "{} ZW"
+msgstr "{} ZW"
+
+#: src/utils/units.rs:306
+#, rust-format
+msgid "{} YW"
+msgstr "{} YW"
+
+#: src/utils/units.rs:307
+#, rust-format
+msgid "{} RW"
+msgstr "{} RW"
+
+#: src/utils/units.rs:308
+#, rust-format
+msgid "{} QW"
+msgstr "{} QW"
+
+#: src/utils/units.rs:317 src/utils/units.rs:331
+#, rust-format
+msgid "{} Wh"
+msgstr "{} Wh"
+
+#: src/utils/units.rs:318 src/utils/units.rs:332
+#, rust-format
+msgid "{} kWh"
+msgstr "{} kWh"
+
+#: src/utils/units.rs:319 src/utils/units.rs:333
+#, rust-format
+msgid "{} MWh"
+msgstr "{} MWh"
+
+#: src/utils/units.rs:320 src/utils/units.rs:334
+#, rust-format
+msgid "{} GWh"
+msgstr "{} GWh"
+
+#: src/utils/units.rs:321 src/utils/units.rs:335
+#, rust-format
+msgid "{} TWh"
+msgstr "{} TWh"
+
+#: src/utils/units.rs:322 src/utils/units.rs:336
+#, rust-format
+msgid "{} PWh"
+msgstr "{} PWh"
+
+#: src/utils/units.rs:323 src/utils/units.rs:337
+#, rust-format
+msgid "{} EWh"
+msgstr "{} EWh"
+
+#: src/utils/units.rs:324 src/utils/units.rs:338
+#, rust-format
+msgid "{} ZWh"
+msgstr "{} ZWh"
+
+#: src/utils/units.rs:325 src/utils/units.rs:339
+#, rust-format
+msgid "{} YWh"
+msgstr "{} YWh"
+
+#: src/utils/units.rs:326 src/utils/units.rs:340
+#, rust-format
+msgid "{} RWh"
+msgstr "{} RWh"
+
+#: src/utils/units.rs:327 src/utils/units.rs:341
+#, rust-format
+msgid "{} QWh"
+msgstr "{} QWh"
+
+# perlu paham arti TOP untuk dapat menghapus atau membiarkan s
+#: src/utils/units.rs:347
+#, fuzzy, rust-format
+msgid "{} TOPs"
+msgstr "{} TOP"
