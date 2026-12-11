@@ -185,16 +185,16 @@ enum AppAssociation {
 #[derive(Debug, Clone, Default)]
 pub struct AppsContext {
     apps: HashMap<Option<String>, App>,
-    processes: HashMap<i32, Process>,
+    processes: HashMap<libc::pid_t, Process>,
     gpus_with_combined_media_engine: Vec<GpuIdentifier>,
-    deferred: HashMap<i32, DeferredAppFuture>,
+    deferred: HashMap<libc::pid_t, DeferredAppFuture>,
 }
 
 /// Represents an application installed on the system. It doesn't
 /// have to be running (i.e. have alive processes).
 #[derive(Debug, Clone)]
 pub struct App {
-    processes: Vec<i32>,
+    processes: Vec<libc::pid_t>,
     pub commandline: Option<String>,
     pub executable_name: Option<String>,
     pub display_name: String,
@@ -930,7 +930,7 @@ impl AppsContext {
             .and_then(|app| app.id.clone())
     }
 
-    pub fn get_process(&self, pid: i32) -> Option<&Process> {
+    pub fn get_process(&self, pid: libc::pid_t) -> Option<&Process> {
         self.processes.get(&pid)
     }
 
@@ -968,7 +968,7 @@ impl AppsContext {
         let start = Instant::now();
 
         // Drain deferred: associate any processes whose pending future has now resolved.
-        let resolved_pids: Vec<i32> = self
+        let resolved_pids: Vec<libc::pid_t> = self
             .deferred
             .iter()
             .filter_map(|(&pid, fut)| fut.clone().now_or_never().is_some().then_some(pid))

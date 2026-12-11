@@ -33,7 +33,7 @@ fn main() {
     std::process::exit(255);
 }
 
-fn adjust(id: i32, nice: i32, cpu_set: &CpuSet) {
+fn adjust(id: libc::pid_t, nice: i32, cpu_set: &CpuSet) {
     unsafe {
         libc::setpriority(libc::PRIO_PROCESS, id as u32, nice);
     };
