@@ -387,7 +387,11 @@ impl App {
             bail!("{id} is blocklisted (reason: {reason})")
         }
 
-        let exec = entry.exec.as_deref();
+        let exec = entry
+            .exec
+            .as_deref()
+            .map(str::trim)
+            .filter(|e| !e.is_empty());
         let is_flatpak = exec.is_some_and(|e| e.starts_with("/usr/bin/flatpak run"));
         let commandline = exec
             .and_then(|e| {
@@ -397,6 +401,8 @@ impl App {
                     .map(|m| m.as_str())
                     .or(Some(e))
             })
+            .map(str::trim)
+            .filter(|cmdline| !cmdline.is_empty())
             .map(str::to_string);
 
         let executable_name = commandline.clone().map(|cmdline| {
