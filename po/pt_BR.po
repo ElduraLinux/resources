@@ -2,19 +2,19 @@
 # nokyan <nokyan@tuta.io>, 2023.
 # Victor L. Pavan <victorpavan001@gmail.com>, 2023-2024.
 # Filipe Motta <luizfilipemotta@gmail.com>, 2024.
-# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 # Luiggi R. Cardoso <luiggicardoso@outlook.com>, 2026.
 # Rafael Fontenelle <rafaelff@gnome.org>, 2026.
 # Álvaro Burns <(null)>, 2026.
+# Juliano de Souza Camargo <julianosc@pm.me>, 2025-2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: resources\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/Incubator/resources/"
 "issues/\n"
-"POT-Creation-Date: 2026-11-28 00:29+0000\n"
-"PO-Revision-Date: 2026-11-27 22:15-0300\n"
-"Last-Translator: Álvaro Burns <\n"
+"POT-Creation-Date: 2026-12-11 13:26+0000\n"
+"PO-Revision-Date: 2026-12-12 05:51-0300\n"
+"Last-Translator: Juliano de Souza Camargo <julianosc@pm.me>\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -42,10 +42,10 @@ msgstr "Recursos"
 msgid "Keep an eye on system resources"
 msgstr "Monitore os recursos do sistema"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon! Also, do not include "Resources" and its translation itself in the keywords.
 #: data/org.gnome.Resources.desktop.in.in:9
-msgid "System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
-msgstr "Sistema;Resources;Recursos;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Bateria;"
+msgid "System;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
+msgstr "Sistema;Monitor;Processos;Uso;Tarefas;Gerenciador;CPU;RAM;Memória;GPU;Performance;Bateria;"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:17
 msgid ""
@@ -79,8 +79,8 @@ msgstr "Memória"
 #: data/resources/ui/dialogs/process_dialog.ui:118
 #: data/resources/ui/dialogs/settings_dialog.ui:148
 #: data/resources/ui/dialogs/settings_dialog.ui:240
-#: src/ui/pages/applications/mod.rs:507 src/ui/pages/gpu.rs:124
-#: src/ui/pages/processes/mod.rs:599 src/ui/window.rs:485
+#: src/ui/pages/applications/mod.rs:513 src/ui/pages/gpu.rs:124
+#: src/ui/pages/processes/mod.rs:599 src/ui/window.rs:487
 msgid "GPU"
 msgstr "GPU"
 
@@ -160,8 +160,8 @@ msgstr "Uso"
 #: data/resources/ui/dialogs/settings_dialog.ui:123
 #: data/resources/ui/dialogs/settings_dialog.ui:215
 #: data/resources/ui/window.ui:144 data/resources/ui/window.ui:151
-#: src/ui/pages/applications/mod.rs:431 src/ui/pages/cpu.rs:131
-#: src/ui/pages/processes/mod.rs:518 src/ui/window.rs:286
+#: src/ui/pages/applications/mod.rs:432 src/ui/pages/cpu.rs:131
+#: src/ui/pages/processes/mod.rs:518 src/ui/window.rs:288
 msgid "Processor"
 msgstr "Processador"
 
@@ -169,7 +169,7 @@ msgstr "Processador"
 #: data/resources/ui/dialogs/process_dialog.ui:73
 #: data/resources/ui/dialogs/settings_dialog.ui:168
 #: data/resources/ui/dialogs/settings_dialog.ui:280
-#: src/ui/pages/applications/mod.rs:563 src/ui/pages/memory.rs:258
+#: src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258
 #: src/ui/pages/processes/mod.rs:727
 msgid "Swap"
 msgstr "Swap"
@@ -178,7 +178,7 @@ msgstr "Swap"
 #: data/resources/ui/dialogs/process_dialog.ui:78
 #: data/resources/ui/dialogs/settings_dialog.ui:128
 #: data/resources/ui/dialogs/settings_dialog.ui:220
-#: src/ui/pages/applications/mod.rs:451 src/ui/pages/processes/mod.rs:539
+#: src/ui/pages/applications/mod.rs:453 src/ui/pages/processes/mod.rs:539
 msgid "Drive Read"
 msgstr "Leitura da unidade"
 
@@ -186,7 +186,7 @@ msgstr "Leitura da unidade"
 #: data/resources/ui/dialogs/process_dialog.ui:87
 #: data/resources/ui/dialogs/settings_dialog.ui:133
 #: data/resources/ui/dialogs/settings_dialog.ui:225
-#: src/ui/pages/applications/mod.rs:465 src/ui/pages/processes/mod.rs:554
+#: src/ui/pages/applications/mod.rs:468 src/ui/pages/processes/mod.rs:554
 msgid "Drive Read Total"
 msgstr "Total de leitura da unidade"
 
@@ -194,7 +194,7 @@ msgstr "Total de leitura da unidade"
 #: data/resources/ui/dialogs/process_dialog.ui:96
 #: data/resources/ui/dialogs/settings_dialog.ui:138
 #: data/resources/ui/dialogs/settings_dialog.ui:230
-#: src/ui/pages/applications/mod.rs:479 src/ui/pages/processes/mod.rs:569
+#: src/ui/pages/applications/mod.rs:483 src/ui/pages/processes/mod.rs:569
 msgid "Drive Write"
 msgstr "Gravação da unidade"
 
@@ -202,7 +202,7 @@ msgstr "Gravação da unidade"
 #: data/resources/ui/dialogs/process_dialog.ui:105
 #: data/resources/ui/dialogs/settings_dialog.ui:143
 #: data/resources/ui/dialogs/settings_dialog.ui:235
-#: src/ui/pages/applications/mod.rs:493 src/ui/pages/processes/mod.rs:584
+#: src/ui/pages/applications/mod.rs:498 src/ui/pages/processes/mod.rs:584
 msgid "Drive Write Total"
 msgstr "Total de gravação da unidade"
 
@@ -210,7 +210,7 @@ msgstr "Total de gravação da unidade"
 #: data/resources/ui/dialogs/process_dialog.ui:127
 #: data/resources/ui/dialogs/settings_dialog.ui:153
 #: data/resources/ui/dialogs/settings_dialog.ui:245
-#: src/ui/pages/applications/mod.rs:521 src/ui/pages/processes/mod.rs:614
+#: src/ui/pages/applications/mod.rs:528 src/ui/pages/processes/mod.rs:614
 msgid "Video Memory"
 msgstr "Memória de vídeo"
 
@@ -218,7 +218,7 @@ msgstr "Memória de vídeo"
 #: data/resources/ui/dialogs/process_dialog.ui:136
 #: data/resources/ui/dialogs/settings_dialog.ui:158
 #: data/resources/ui/dialogs/settings_dialog.ui:250
-#: src/ui/pages/applications/mod.rs:535 src/ui/pages/processes/mod.rs:629
+#: src/ui/pages/applications/mod.rs:543 src/ui/pages/processes/mod.rs:629
 msgid "Video Encoder"
 msgstr "Codificador de vídeo"
 
@@ -226,7 +226,7 @@ msgstr "Codificador de vídeo"
 #: data/resources/ui/dialogs/process_dialog.ui:145
 #: data/resources/ui/dialogs/settings_dialog.ui:163
 #: data/resources/ui/dialogs/settings_dialog.ui:255
-#: src/ui/pages/applications/mod.rs:549 src/ui/pages/processes/mod.rs:644
+#: src/ui/pages/applications/mod.rs:558 src/ui/pages/processes/mod.rs:644
 msgid "Video Decoder"
 msgstr "Decodificador de vídeo"
 
@@ -487,7 +487,7 @@ msgstr "Colunas de informação"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:173
 #: data/resources/ui/dialogs/settings_dialog.ui:285
-#: src/ui/pages/applications/mod.rs:577 src/ui/pages/processes/mod.rs:742
+#: src/ui/pages/applications/mod.rs:588 src/ui/pages/processes/mod.rs:742
 msgid "Combined Memory"
 msgstr "Memória combinada"
 
@@ -541,25 +541,25 @@ msgstr "Interfaces de rede virtuais são, por exemplo, pontes ou túneis VPN"
 
 #: data/resources/ui/pages/applications.ui:6
 #: data/resources/ui/pages/applications.ui:26
-#: src/ui/pages/applications/mod.rs:1043
+#: src/ui/pages/applications/mod.rs:1051
 msgid "Kill App"
 msgstr "Matar aplicativo"
 
 #: data/resources/ui/pages/applications.ui:10
 #: data/resources/ui/pages/applications.ui:30
-#: src/ui/pages/applications/mod.rs:1042
+#: src/ui/pages/applications/mod.rs:1050
 msgid "Halt App"
 msgstr "Interromper aplicativo"
 
 #: data/resources/ui/pages/applications.ui:14
 #: data/resources/ui/pages/applications.ui:34
-#: src/ui/pages/applications/mod.rs:1044
+#: src/ui/pages/applications/mod.rs:1052
 msgid "Continue App"
 msgstr "Continuar aplicativo"
 
 #: data/resources/ui/pages/applications.ui:22
 #: data/resources/ui/pages/applications.ui:101
-#: src/ui/pages/applications/mod.rs:1041
+#: src/ui/pages/applications/mod.rs:1049
 msgid "End App"
 msgstr "Encerrar aplicativo"
 
@@ -763,17 +763,17 @@ msgid "Memory Frequency"
 msgstr "Frequência da Memória"
 
 #: data/resources/ui/pages/processes.ui:6
-#: data/resources/ui/pages/processes.ui:42 src/ui/pages/processes/mod.rs:1344
+#: data/resources/ui/pages/processes.ui:42 src/ui/pages/processes/mod.rs:1340
 msgid "Kill Process"
 msgstr "Matar Processo"
 
 #: data/resources/ui/pages/processes.ui:10
-#: data/resources/ui/pages/processes.ui:46 src/ui/pages/processes/mod.rs:1343
+#: data/resources/ui/pages/processes.ui:46 src/ui/pages/processes/mod.rs:1339
 msgid "Halt Process"
 msgstr "Interromper Processo"
 
 #: data/resources/ui/pages/processes.ui:14
-#: data/resources/ui/pages/processes.ui:50 src/ui/pages/processes/mod.rs:1345
+#: data/resources/ui/pages/processes.ui:50 src/ui/pages/processes/mod.rs:1341
 msgid "Continue Process"
 msgstr "Continuar Processo"
 
@@ -794,7 +794,7 @@ msgstr "Continuar Processos"
 
 #: data/resources/ui/pages/processes.ui:38
 #: data/resources/ui/pages/processes.ui:162 src/ui/pages/processes/mod.rs:792
-#: src/ui/pages/processes/mod.rs:1342
+#: src/ui/pages/processes/mod.rs:1338
 msgid "End Process"
 msgstr "Encerrar Processo"
 
@@ -970,12 +970,12 @@ msgstr "Recarregável alcalina de manganês"
 #: src/devices/gpu/mod.rs:279 src/devices/gpu/mod.rs:289
 #: src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167
 #: src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266
-#: src/ui/dialogs/app_dialog.rs:155 src/ui/dialogs/process_dialog.rs:133
+#: src/ui/dialogs/app_dialog.rs:145 src/ui/dialogs/process_dialog.rs:133
 #: src/ui/dialogs/process_dialog.rs:137 src/ui/dialogs/process_dialog.rs:146
 #: src/ui/dialogs/process_dialog.rs:148 src/ui/dialogs/process_dialog.rs:171
 #: src/ui/dialogs/process_dialog.rs:178 src/ui/dialogs/process_dialog.rs:185
-#: src/ui/dialogs/process_dialog.rs:192 src/ui/pages/applications/mod.rs:456
-#: src/ui/pages/applications/mod.rs:484 src/ui/pages/battery.rs:208
+#: src/ui/dialogs/process_dialog.rs:192 src/ui/pages/applications/mod.rs:459
+#: src/ui/pages/applications/mod.rs:489 src/ui/pages/battery.rs:208
 #: src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234
 #: src/ui/pages/battery.rs:237 src/ui/pages/battery.rs:272
 #: src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281
@@ -1179,70 +1179,70 @@ msgstr "Interface de rede"
 msgid "CPU {}"
 msgstr "CPU {}"
 
-#: src/ui/pages/applications/application_entry.rs:188
-#: src/ui/pages/processes/process_entry.rs:211
+#: src/ui/pages/applications/application_entry.rs:161
+#: src/ui/pages/processes/process_entry.rs:186
 msgid "No"
 msgstr "Não"
 
-#: src/ui/pages/applications/application_entry.rs:189
-#: src/ui/pages/processes/process_entry.rs:212
+#: src/ui/pages/applications/application_entry.rs:162
+#: src/ui/pages/processes/process_entry.rs:187
 msgid "Yes (AppImage)"
 msgstr "Sim (AppImage)"
 
-#: src/ui/pages/applications/application_entry.rs:190
-#: src/ui/pages/processes/process_entry.rs:213
+#: src/ui/pages/applications/application_entry.rs:163
+#: src/ui/pages/processes/process_entry.rs:188
 msgid "Yes (Flatpak)"
 msgstr "Sim (Flatpak)"
 
 #. Translators: "Portable" is the name of the containerization method used, please keep it as is
-#: src/ui/pages/applications/application_entry.rs:192
-#: src/ui/pages/processes/process_entry.rs:215
+#: src/ui/pages/applications/application_entry.rs:165
+#: src/ui/pages/processes/process_entry.rs:190
 msgid "Yes (Portable)"
 msgstr "Sim (Portable)"
 
-#: src/ui/pages/applications/application_entry.rs:193
-#: src/ui/pages/processes/process_entry.rs:216
+#: src/ui/pages/applications/application_entry.rs:166
+#: src/ui/pages/processes/process_entry.rs:191
 msgid "Yes (Snap)"
 msgstr "Sim (Snap)"
 
-#: src/ui/pages/applications/mod.rs:838
+#: src/ui/pages/applications/mod.rs:850
 #, rust-format
 msgid "Running Apps: {}"
 msgstr "Aplicativos em Execução: {}"
 
-#: src/ui/pages/applications/mod.rs:878 src/ui/pages/processes/mod.rs:1143
+#: src/ui/pages/applications/mod.rs:890 src/ui/pages/processes/mod.rs:1143
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/ui/pages/applications/mod.rs:924
+#: src/ui/pages/applications/mod.rs:936
 msgid "App"
 msgstr "Aplicativo"
 
-#: src/ui/pages/applications/mod.rs:1019 src/ui/pages/processes/mod.rs:1291
+#: src/ui/pages/applications/mod.rs:1027 src/ui/pages/processes/mod.rs:1287
 #, rust-format
 msgid "End {}?"
 msgstr "Encerrar {}?"
 
-#: src/ui/pages/applications/mod.rs:1020 src/ui/pages/processes/mod.rs:1292
+#: src/ui/pages/applications/mod.rs:1028 src/ui/pages/processes/mod.rs:1288
 #, rust-format
 msgid "Halt {}?"
 msgstr "Interromper {}?"
 
-#: src/ui/pages/applications/mod.rs:1021 src/ui/pages/processes/mod.rs:1293
+#: src/ui/pages/applications/mod.rs:1029 src/ui/pages/processes/mod.rs:1289
 #, rust-format
 msgid "Kill {}?"
 msgstr "Matar {}?"
 
-#: src/ui/pages/applications/mod.rs:1022 src/ui/pages/processes/mod.rs:1294
+#: src/ui/pages/applications/mod.rs:1030 src/ui/pages/processes/mod.rs:1290
 #, rust-format
 msgid "Continue {}?"
 msgstr "Continuar {}?"
 
-#: src/ui/pages/applications/mod.rs:1028 src/ui/pages/processes/mod.rs:1329
+#: src/ui/pages/applications/mod.rs:1036 src/ui/pages/processes/mod.rs:1325
 msgid "Unsaved work might be lost"
 msgstr "Trabalhos não salvos poderão ser perdidos"
 
-#: src/ui/pages/applications/mod.rs:1030
+#: src/ui/pages/applications/mod.rs:1038
 msgid ""
 "Halting an app can come with serious risks such as losing data and security "
 "implications. Use with caution."
@@ -1250,7 +1250,7 @@ msgstr ""
 "Interromper um aplicativo pode trazer sérios riscos, como perda de dados e "
 "implicações de segurança. Use esta opção com cautela."
 
-#: src/ui/pages/applications/mod.rs:1033
+#: src/ui/pages/applications/mod.rs:1041
 msgid ""
 "Killing an app can come with serious risks such as losing data and security "
 "implications. Use with caution."
@@ -1342,28 +1342,28 @@ msgstr "Processos em execução: {}"
 msgid "Process"
 msgstr "Processo"
 
-#: src/ui/pages/processes/mod.rs:1301
+#: src/ui/pages/processes/mod.rs:1297
 #, rust-format
 msgid "End process?"
 msgid_plural "End {} processes?"
 msgstr[0] "Encerrar processo?"
 msgstr[1] "Encerrar {} processos?"
 
-#: src/ui/pages/processes/mod.rs:1307
+#: src/ui/pages/processes/mod.rs:1303
 #, rust-format
 msgid "Halt process?"
 msgid_plural "Halt {} processes?"
 msgstr[0] "Interromper processo?"
 msgstr[1] "Interromper {} processos?"
 
-#: src/ui/pages/processes/mod.rs:1313 src/ui/pages/processes/mod.rs:1319
+#: src/ui/pages/processes/mod.rs:1309 src/ui/pages/processes/mod.rs:1315
 #, rust-format
 msgid "Kill process?"
 msgid_plural "Kill {} processes?"
 msgstr[0] "Matar processo?"
 msgstr[1] "Matar {} processos?"
 
-#: src/ui/pages/processes/mod.rs:1331
+#: src/ui/pages/processes/mod.rs:1327
 msgid ""
 "Halting a process can come with serious risks such as losing data and "
 "security implications. Use with caution."
@@ -1371,7 +1371,7 @@ msgstr ""
 "Interromper um aplicativo pode trazer sérios riscos, como perda de dados e "
 "implicações de segurança. Use esta opção com cautela."
 
-#: src/ui/pages/processes/mod.rs:1334
+#: src/ui/pages/processes/mod.rs:1330
 msgid ""
 "Killing a process can come with serious risks such as losing data and "
 "security implications. Use with caution."
@@ -1379,122 +1379,122 @@ msgstr ""
 "Matar um aplicativo pode trazer sérios riscos, como perda de dados e "
 "implicações de segurança. Use esta opção com cautela."
 
-#: src/ui/window.rs:483
+#: src/ui/window.rs:485
 #, rust-format
 msgid "GPU {}"
 msgstr "GPU {}"
 
-#: src/ui/window.rs:512
+#: src/ui/window.rs:514
 #, rust-format
 msgid "NPU {}"
 msgstr "NPU {}"
 
-#: src/ui/window.rs:514
+#: src/ui/window.rs:516
 msgid "NPU"
 msgstr "NPU"
 
-#: src/ui/window.rs:1212
+#: src/ui/window.rs:1214
 #, rust-format
 msgid "Successfully adjusted {}"
 msgstr "{} ajustado com sucesso"
 
-#: src/ui/window.rs:1213
+#: src/ui/window.rs:1215
 #, rust-format
 msgid "There was a problem adjusting {}"
 msgstr "Houve um problema ao ajustar {}"
 
-#: src/ui/window.rs:1295
+#: src/ui/window.rs:1297
 #, rust-format
 msgid "Successfully ended {}"
 msgstr "{} encerrado com sucesso"
 
-#: src/ui/window.rs:1296
+#: src/ui/window.rs:1298
 #, rust-format
 msgid "Successfully halted {}"
 msgstr "{} interrompido com sucesso"
 
-#: src/ui/window.rs:1297
+#: src/ui/window.rs:1299
 #, rust-format
 msgid "Successfully killed {}"
 msgstr "{} morto com sucesso"
 
-#: src/ui/window.rs:1298
+#: src/ui/window.rs:1300
 #, rust-format
 msgid "Successfully continued {}"
 msgstr "{} continuado com sucesso"
 
-#: src/ui/window.rs:1305
+#: src/ui/window.rs:1307
 #, rust-format
 msgid "Successfully ended the process"
 msgid_plural "Successfully ended {} processes"
 msgstr[0] "Processo encerrado com sucesso"
 msgstr[1] "{} processos encerrados com sucesso"
 
-#: src/ui/window.rs:1311
+#: src/ui/window.rs:1313
 #, rust-format
 msgid "Successfully halted the process"
 msgid_plural "Successfully halted {} processes"
 msgstr[0] "Processo interrompido com sucesso"
 msgstr[1] "{} processos interrompidos com sucesso"
 
-#: src/ui/window.rs:1317
+#: src/ui/window.rs:1319
 #, rust-format
 msgid "Successfully killed the process"
 msgid_plural "Successfully killed {} processes"
 msgstr[0] "Processo morto com sucesso"
 msgstr[1] "{} processos mortos com sucesso"
 
-#: src/ui/window.rs:1323
+#: src/ui/window.rs:1325
 #, rust-format
 msgid "Successfully continued the process"
 msgid_plural "Successfully continued {} processes"
 msgstr[0] "Processo continuado com sucesso"
 msgstr[1] "{} processos continuados com sucesso"
 
-#: src/ui/window.rs:1334
+#: src/ui/window.rs:1336
 #, rust-format
 msgid "There was a problem ending a process"
 msgid_plural "There were problems ending {} processes"
 msgstr[0] "Houve um problema ao encerrar um processo"
 msgstr[1] "Houve problemas ao encerrar {} processos"
 
-#: src/ui/window.rs:1340
+#: src/ui/window.rs:1342
 #, rust-format
 msgid "There was a problem halting a process"
 msgid_plural "There were problems halting {} processes"
 msgstr[0] "Houve um problema ao interromper um processo"
 msgstr[1] "Houve problemas ao interromper {} processos"
 
-#: src/ui/window.rs:1346
+#: src/ui/window.rs:1348
 #, rust-format
 msgid "There was a problem killing a process"
 msgid_plural "There were problems killing {} processes"
 msgstr[0] "Houve um problema ao matar um processo"
 msgstr[1] "Houve problemas ao matar {} processos"
 
-#: src/ui/window.rs:1352
+#: src/ui/window.rs:1354
 #, rust-format
 msgid "There was a problem continuing a process"
 msgid_plural "There were problems continuing {} processes"
 msgstr[0] "Houve um problema ao continuar um processo"
 msgstr[1] "Houve problemas ao continuar {} processos"
 
-#: src/ui/window.rs:1362
+#: src/ui/window.rs:1364
 #, rust-format
 msgid "There was a problem ending {}"
 msgstr "Houve um problema ao encerrar {}"
 
-#: src/ui/window.rs:1363
+#: src/ui/window.rs:1365
 #, rust-format
 msgid "There was a problem halting {}"
 msgstr "Houve um problema ao interromper {}"
 
-#: src/ui/window.rs:1364
+#: src/ui/window.rs:1366
 #, rust-format
 msgid "There was a problem killing {}"
 msgstr "Houve um problema ao matar {}"
 
-#: src/ui/window.rs:1365
+#: src/ui/window.rs:1367
 #, rust-format
 msgid "There was a problem continuing {}"
 msgstr "Houve um problema ao continuar {}"
