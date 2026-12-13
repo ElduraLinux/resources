@@ -108,8 +108,8 @@ mod imp {
         pub sort_model: RefCell<gtk::SortListModel>,
         pub column_view: RefCell<gtk::ColumnView>,
 
-        pub open_info_dialog: RefCell<Option<(i32, ResProcessDialog)>>,
-        pub open_options_dialog: RefCell<Option<(i32, ResProcessOptionsDialog)>>,
+        pub open_info_dialog: RefCell<Option<(libc::pid_t, ResProcessDialog)>>,
+        pub open_options_dialog: RefCell<Option<(libc::pid_t, ResProcessOptionsDialog)>>,
 
         pub info_dialog_closed: Cell<bool>,
         pub options_dialog_closed: Cell<bool>,
@@ -474,10 +474,10 @@ impl ResProcesses {
             entry_type: ProcessEntry,
             title: i18n("Process ID"),
             property: pid,
-            value_type: i32,
+            value_type: libc::pid_t,
             min_chars: MAX_PID_LENGTH,
             sorter: numeric,
-            convert: |v: i32| v.to_string(),
+            convert: |v: libc::pid_t| v.to_string(),
             settings_show: processes_show_id,
             settings_connect: connect_processes_show_id,
         ));

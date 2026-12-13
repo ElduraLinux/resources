@@ -38,7 +38,7 @@ mod imp {
         icon: Cell<Icon>,
 
         #[property(get, set)]
-        pid: Cell<i32>,
+        pid: Cell<libc::pid_t>,
 
         #[property(get, set)]
         cpu_usage: Cell<f32>,
