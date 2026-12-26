@@ -2,24 +2,23 @@
 # Copyright (C) 2026 resources's COPYRIGHT HOLDER
 # This file is distributed under the same license as the resources package.
 # Nicat Xalid <nicat.m@pm.me>, 2026.
+# Ramal Rahimov <jhonaluman@gmail.com>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: resources main\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/Incubator/resources/issues/\n"
-"POT-Creation-Date: 2026-10-16 17:39+0000\n"
-"PO-Revision-Date: 2026-11-05 13:07+0400\n"
-"Last-Translator: \n"
-"Language-Team: Azerbaijani <Azerbaijani>\n"
+"POT-Creation-Date: 2026-12-13 12:27+0000\n"
+"PO-Revision-Date: 2026-12-26 05:20+0300\n"
+"Last-Translator: Ramal Rahimov <jhonaluman@gmail.com>\n"
+"Language-Team: Azerbaijan Linux Community <https://azelinux.com>\n"
 "Language: az\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.10\n"
 
-#: data/org.gnome.Resources.desktop.in.in:2 data/org.gnome.Resources.metainfo.xml.in.in:4
-#: data/resources/ui/window.ui:22 src/application.rs:284
+#: data/org.gnome.Resources.desktop.in.in:2 data/org.gnome.Resources.metainfo.xml.in.in:4 data/resources/ui/window.ui:22 src/application.rs:296
 msgid "Resources"
 msgstr "Resurslar"
 
@@ -28,39 +27,30 @@ msgstr "Resurslar"
 msgid "Keep an eye on system resources"
 msgstr "Sistem resurslarını nəzarətdə saxla"
 
-#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+#. Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon! Also, do not include "Resources" and its translation itself in the keywords.
 #: data/org.gnome.Resources.desktop.in.in:9
-msgid "System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
-msgstr "Sistem;Resurslar;Monitorinq;Proseslər;İstifadə;Tapşırıq;İdarəçi;CPU;RAM;Yadaş;GPU;Performans;Enerji;Batareya;System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
+msgid "System;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
+msgstr "Sistem;Monitor;Proseslər;İstifadə;Tapşırıq;İdarəçi;Yaddaş;Məhsuldarlıq;Enerji;Batareya;System;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:17
-msgid ""
-"Resources allows you to check the utilization of your system resources and control your running "
-"processes and apps."
-msgstr ""
+msgid "Resources allows you to check the utilization of your system resources and control your running processes and apps."
+msgstr "Resurslar sistem resurslarınızın istifadəsini yoxlamağa, işləyən prosesləri və tətbiqləri idarə etməyə imkan verir."
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:20
 msgid "Resources supports monitoring the following components:"
-msgstr ""
+msgstr "Resurslar bu komponentlərin izlənməsini dəstəkləyir:"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:24
 msgid "CPU"
-msgstr "Mərkəzi prosessor (CPU)"
+msgstr "CPU"
 
-#: data/org.gnome.Resources.metainfo.xml.in.in:25 data/resources/ui/dialogs/app_dialog.ui:82
-#: data/resources/ui/dialogs/process_dialog.ui:64 data/resources/ui/dialogs/settings_dialog.ui:118
-#: data/resources/ui/dialogs/settings_dialog.ui:210 data/resources/ui/window.ui:175
-#: data/resources/ui/window.ui:182 src/ui/pages/applications/mod.rs:427 src/ui/pages/memory.rs:166
-#: src/ui/pages/memory.rs:252 src/ui/pages/processes/mod.rs:532
+#: data/org.gnome.Resources.metainfo.xml.in.in:25 data/resources/ui/dialogs/app_dialog.ui:82 data/resources/ui/dialogs/process_dialog.ui:64 data/resources/ui/dialogs/settings_dialog.ui:118 data/resources/ui/dialogs/settings_dialog.ui:210 data/resources/ui/window.ui:175 data/resources/ui/window.ui:182 src/ui/pages/applications/mod.rs:417 src/ui/pages/memory.rs:166 src/ui/pages/memory.rs:252 src/ui/pages/processes/mod.rs:503
 msgid "Memory"
 msgstr "Yaddaş"
 
-#: data/org.gnome.Resources.metainfo.xml.in.in:26 data/resources/ui/dialogs/app_dialog.ui:140
-#: data/resources/ui/dialogs/process_dialog.ui:118 data/resources/ui/dialogs/settings_dialog.ui:148
-#: data/resources/ui/dialogs/settings_dialog.ui:240 src/ui/pages/applications/mod.rs:517
-#: src/ui/pages/gpu.rs:124 src/ui/pages/processes/mod.rs:628 src/ui/window.rs:473
+#: data/org.gnome.Resources.metainfo.xml.in.in:26 data/resources/ui/dialogs/app_dialog.ui:140 data/resources/ui/dialogs/process_dialog.ui:118 data/resources/ui/dialogs/settings_dialog.ui:148 data/resources/ui/dialogs/settings_dialog.ui:240 src/ui/pages/applications/mod.rs:513 src/ui/pages/gpu.rs:124 src/ui/pages/processes/mod.rs:599 src/ui/window.rs:487
 msgid "GPU"
-msgstr "Qrafik prosessor (GPU)"
+msgstr "GPU"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:27 data/resources/ui/dialogs/settings_dialog.ui:314
 msgid "Network Interfaces"
@@ -68,7 +58,7 @@ msgstr "Şəbəkə interfeysləri"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:28
 msgid "Storage Devices"
-msgstr "Saxlanc cihazları"
+msgstr "Yaddaş cihazları"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:29
 msgid "Batteries"
@@ -76,35 +66,35 @@ msgstr "Batareyalar"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:53
 msgid "Apps page in light theme"
-msgstr ""
+msgstr "Tətbiqlər səhifəsi açıq mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:57
 msgid "Processes page in dark theme"
-msgstr "Proseslər səhifəsi qaranlıq üslubda"
+msgstr "Proseslər səhifəsi tünd mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:61
 msgid "Processor page in light theme"
-msgstr ""
+msgstr "Prosessor səhifəsi açıq mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:65
 msgid "Memory page in dark theme"
-msgstr "Yaddaş səhifəsi qaranlıq mövzuda"
+msgstr "Yaddaş səhifəsi tünd mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:69
 msgid "GPU page in light theme"
-msgstr ""
+msgstr "GPU səhifəsi açıq mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:73
 msgid "Drive page in dark theme"
-msgstr ""
+msgstr "Disk səhifəsi tünd mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:77
 msgid "Network Interface page in light theme"
-msgstr "Şəbəkə araüzü səhifəsi açıq üslubda"
+msgstr "Şəbəkə interfeysi səhifəsi açıq mövzuda"
 
 #: data/org.gnome.Resources.metainfo.xml.in.in:81
 msgid "Battery page in dark theme"
-msgstr ""
+msgstr "Batareya səhifəsi tünd mövzuda"
 
 #: data/org.gnome.Resources.policy.in.in:9
 msgid "Control Process"
@@ -112,141 +102,105 @@ msgstr "Prosesi idarə et"
 
 #: data/org.gnome.Resources.policy.in.in:10
 msgid "Authentication is required to control superuser’s or other users’ processes"
-msgstr ""
+msgstr "Superistifadəçinin və ya digər istifadəçilərin proseslərini idarə etmək üçün kimlik doğrulaması tələb olunur"
 
-#: data/resources/ui/dialogs/app_dialog.ui:7 data/resources/ui/pages/applications.ui:90
-#: data/resources/ui/pages/applications.ui:92
+#: data/resources/ui/dialogs/app_dialog.ui:7 data/resources/ui/pages/applications.ui:90 data/resources/ui/pages/applications.ui:92
 msgid "App Information"
-msgstr "Tətbiq məlumatları"
+msgstr "Tətbiq məlumatı"
 
-#: data/resources/ui/dialogs/app_dialog.ui:70 data/resources/ui/dialogs/process_dialog.ui:48
-#: data/resources/ui/pages/battery.ui:22 data/resources/ui/pages/cpu.ui:37
-#: data/resources/ui/pages/cpu.ui:50 data/resources/ui/pages/drive.ui:22 data/resources/ui/pages/gpu.ui:22
-#: data/resources/ui/pages/memory.ui:43 data/resources/ui/pages/network.ui:22
-#: data/resources/ui/pages/npu.ui:22
+#: data/resources/ui/dialogs/app_dialog.ui:70 data/resources/ui/dialogs/process_dialog.ui:48 data/resources/ui/pages/battery.ui:22 data/resources/ui/pages/cpu.ui:37 data/resources/ui/pages/cpu.ui:50 data/resources/ui/pages/drive.ui:22 data/resources/ui/pages/gpu.ui:22 data/resources/ui/pages/memory.ui:43 data/resources/ui/pages/network.ui:22 data/resources/ui/pages/npu.ui:22
 msgid "Usage"
 msgstr "İstifadə"
 
-#: data/resources/ui/dialogs/app_dialog.ui:73 data/resources/ui/dialogs/process_dialog.ui:55
-#: data/resources/ui/dialogs/settings_dialog.ui:123 data/resources/ui/dialogs/settings_dialog.ui:215
-#: data/resources/ui/window.ui:144 data/resources/ui/window.ui:151 src/ui/pages/applications/mod.rs:441
-#: src/ui/pages/cpu.rs:131 src/ui/pages/processes/mod.rs:547 src/ui/window.rs:286
+#: data/resources/ui/dialogs/app_dialog.ui:73 data/resources/ui/dialogs/process_dialog.ui:55 data/resources/ui/dialogs/settings_dialog.ui:123 data/resources/ui/dialogs/settings_dialog.ui:215 data/resources/ui/window.ui:144 data/resources/ui/window.ui:151 src/ui/pages/applications/mod.rs:432 src/ui/pages/cpu.rs:131 src/ui/pages/processes/mod.rs:518 src/ui/window.rs:288
 msgid "Processor"
 msgstr "Prosessor"
 
-#: data/resources/ui/dialogs/app_dialog.ui:91 data/resources/ui/dialogs/process_dialog.ui:73
-#: data/resources/ui/dialogs/settings_dialog.ui:168 data/resources/ui/dialogs/settings_dialog.ui:280
-#: src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258 src/ui/pages/processes/mod.rs:756
+#: data/resources/ui/dialogs/app_dialog.ui:91 data/resources/ui/dialogs/process_dialog.ui:73 data/resources/ui/dialogs/settings_dialog.ui:168 data/resources/ui/dialogs/settings_dialog.ui:280 src/ui/pages/applications/mod.rs:573 src/ui/pages/memory.rs:258 src/ui/pages/processes/mod.rs:727
 msgid "Swap"
-msgstr ""
+msgstr "Mübadilə yaddaşı"
 
-#: data/resources/ui/dialogs/app_dialog.ui:100 data/resources/ui/dialogs/process_dialog.ui:78
-#: data/resources/ui/dialogs/settings_dialog.ui:128 data/resources/ui/dialogs/settings_dialog.ui:220
-#: src/ui/pages/applications/mod.rs:461 src/ui/pages/processes/mod.rs:568
+#: data/resources/ui/dialogs/app_dialog.ui:100 data/resources/ui/dialogs/process_dialog.ui:78 data/resources/ui/dialogs/settings_dialog.ui:128 data/resources/ui/dialogs/settings_dialog.ui:220 src/ui/pages/applications/mod.rs:453 src/ui/pages/processes/mod.rs:539
 msgid "Drive Read"
-msgstr ""
+msgstr "Diskdən oxuma"
 
-#: data/resources/ui/dialogs/app_dialog.ui:109 data/resources/ui/dialogs/process_dialog.ui:87
-#: data/resources/ui/dialogs/settings_dialog.ui:133 data/resources/ui/dialogs/settings_dialog.ui:225
-#: src/ui/pages/applications/mod.rs:475 src/ui/pages/processes/mod.rs:583
+#: data/resources/ui/dialogs/app_dialog.ui:109 data/resources/ui/dialogs/process_dialog.ui:87 data/resources/ui/dialogs/settings_dialog.ui:133 data/resources/ui/dialogs/settings_dialog.ui:225 src/ui/pages/applications/mod.rs:468 src/ui/pages/processes/mod.rs:554
 msgid "Drive Read Total"
-msgstr ""
+msgstr "Diskdən cəmi oxunan"
 
-#: data/resources/ui/dialogs/app_dialog.ui:118 data/resources/ui/dialogs/process_dialog.ui:96
-#: data/resources/ui/dialogs/settings_dialog.ui:138 data/resources/ui/dialogs/settings_dialog.ui:230
-#: src/ui/pages/applications/mod.rs:489 src/ui/pages/processes/mod.rs:598
+#: data/resources/ui/dialogs/app_dialog.ui:118 data/resources/ui/dialogs/process_dialog.ui:96 data/resources/ui/dialogs/settings_dialog.ui:138 data/resources/ui/dialogs/settings_dialog.ui:230 src/ui/pages/applications/mod.rs:483 src/ui/pages/processes/mod.rs:569
 msgid "Drive Write"
-msgstr ""
+msgstr "Diskə yazma"
 
-#: data/resources/ui/dialogs/app_dialog.ui:127 data/resources/ui/dialogs/process_dialog.ui:105
-#: data/resources/ui/dialogs/settings_dialog.ui:143 data/resources/ui/dialogs/settings_dialog.ui:235
-#: src/ui/pages/applications/mod.rs:503 src/ui/pages/processes/mod.rs:613
+#: data/resources/ui/dialogs/app_dialog.ui:127 data/resources/ui/dialogs/process_dialog.ui:105 data/resources/ui/dialogs/settings_dialog.ui:143 data/resources/ui/dialogs/settings_dialog.ui:235 src/ui/pages/applications/mod.rs:498 src/ui/pages/processes/mod.rs:584
 msgid "Drive Write Total"
-msgstr ""
+msgstr "Diskə cəmi yazılan"
 
-#: data/resources/ui/dialogs/app_dialog.ui:149 data/resources/ui/dialogs/process_dialog.ui:127
-#: data/resources/ui/dialogs/settings_dialog.ui:153 data/resources/ui/dialogs/settings_dialog.ui:245
-#: src/ui/pages/applications/mod.rs:531 src/ui/pages/processes/mod.rs:643
+#: data/resources/ui/dialogs/app_dialog.ui:149 data/resources/ui/dialogs/process_dialog.ui:127 data/resources/ui/dialogs/settings_dialog.ui:153 data/resources/ui/dialogs/settings_dialog.ui:245 src/ui/pages/applications/mod.rs:528 src/ui/pages/processes/mod.rs:614
 msgid "Video Memory"
 msgstr "Video yaddaş"
 
-#: data/resources/ui/dialogs/app_dialog.ui:158 data/resources/ui/dialogs/process_dialog.ui:136
-#: data/resources/ui/dialogs/settings_dialog.ui:158 data/resources/ui/dialogs/settings_dialog.ui:250
-#: src/ui/pages/applications/mod.rs:545 src/ui/pages/processes/mod.rs:658
+#: data/resources/ui/dialogs/app_dialog.ui:158 data/resources/ui/dialogs/process_dialog.ui:136 data/resources/ui/dialogs/settings_dialog.ui:158 data/resources/ui/dialogs/settings_dialog.ui:250 src/ui/pages/applications/mod.rs:543 src/ui/pages/processes/mod.rs:629
 msgid "Video Encoder"
-msgstr ""
+msgstr "Video kodlaşdırıcı"
 
-#: data/resources/ui/dialogs/app_dialog.ui:167 data/resources/ui/dialogs/process_dialog.ui:145
-#: data/resources/ui/dialogs/settings_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:255
-#: src/ui/pages/applications/mod.rs:559 src/ui/pages/processes/mod.rs:673
+#: data/resources/ui/dialogs/app_dialog.ui:167 data/resources/ui/dialogs/process_dialog.ui:145 data/resources/ui/dialogs/settings_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:255 src/ui/pages/applications/mod.rs:558 src/ui/pages/processes/mod.rs:644
 msgid "Video Decoder"
-msgstr ""
+msgstr "Video dekoder"
 
-#: data/resources/ui/dialogs/app_dialog.ui:174 data/resources/ui/dialogs/process_dialog.ui:179
-#: data/resources/ui/pages/battery.ui:33 data/resources/ui/pages/cpu.ui:83
-#: data/resources/ui/pages/drive.ui:54 data/resources/ui/pages/gpu.ui:74
-#: data/resources/ui/pages/memory.ui:60 data/resources/ui/pages/network.ui:51
-#: data/resources/ui/pages/npu.ui:77
+#: data/resources/ui/dialogs/app_dialog.ui:174 data/resources/ui/dialogs/process_dialog.ui:179 data/resources/ui/pages/battery.ui:33 data/resources/ui/pages/cpu.ui:83 data/resources/ui/pages/drive.ui:54 data/resources/ui/pages/gpu.ui:74 data/resources/ui/pages/memory.ui:60 data/resources/ui/pages/network.ui:51 data/resources/ui/pages/npu.ui:77
 msgid "Properties"
-msgstr ""
+msgstr "Xüsusiyyətlər"
 
 #: data/resources/ui/dialogs/app_dialog.ui:180
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #: data/resources/ui/dialogs/app_dialog.ui:190 data/resources/ui/dialogs/process_dialog.ui:195
 msgid "Running Since"
-msgstr "Bu tarixdən bəri çalışır"
+msgstr "Bu vaxtdan işləyir"
 
 #: data/resources/ui/dialogs/app_dialog.ui:198
 msgid "Running Processes"
-msgstr "Çalışan proseslər"
+msgstr "İşləyən proseslər"
 
 #: data/resources/ui/dialogs/app_dialog.ui:207 data/resources/ui/dialogs/process_dialog.ui:231
 msgid "Containerized"
-msgstr ""
+msgstr "Konteynerdədir"
 
-#: data/resources/ui/dialogs/process_dialog.ui:7 data/resources/ui/pages/processes.ui:151
-#: data/resources/ui/pages/processes.ui:153
+#: data/resources/ui/dialogs/process_dialog.ui:7 data/resources/ui/pages/processes.ui:151 data/resources/ui/pages/processes.ui:153
 msgid "Process Information"
-msgstr "Proses məlumatları"
+msgstr "Proses məlumatı"
 
-#: data/resources/ui/dialogs/process_dialog.ui:154 data/resources/ui/dialogs/settings_dialog.ui:260
-#: src/ui/pages/processes/mod.rs:688
+#: data/resources/ui/dialogs/process_dialog.ui:154 data/resources/ui/dialogs/settings_dialog.ui:260 src/ui/pages/processes/mod.rs:659
 msgid "Total CPU Time"
-msgstr "Ümumi mərkəzi prosessor vaxtı"
+msgstr "Ümumi CPU vaxtı"
 
-#: data/resources/ui/dialogs/process_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:265
-#: src/ui/pages/processes/mod.rs:702
+#: data/resources/ui/dialogs/process_dialog.ui:163 data/resources/ui/dialogs/settings_dialog.ui:265 src/ui/pages/processes/mod.rs:673
 msgid "User CPU Time"
-msgstr "İstifadəçinin mərkəzi prosessor (CPU) vaxtı"
+msgstr "İstifadəçi CPU vaxtı"
 
-#: data/resources/ui/dialogs/process_dialog.ui:172 data/resources/ui/dialogs/settings_dialog.ui:270
-#: src/ui/pages/processes/mod.rs:716
+#: data/resources/ui/dialogs/process_dialog.ui:172 data/resources/ui/dialogs/settings_dialog.ui:270 src/ui/pages/processes/mod.rs:687
 msgid "System CPU Time"
-msgstr "Sistemin mərkəzi prosessor (CPU) vaxtı"
+msgstr "Sistem CPU vaxtı"
 
-#: data/resources/ui/dialogs/process_dialog.ui:186 data/resources/ui/dialogs/settings_dialog.ui:200
-#: src/ui/pages/processes/mod.rs:504
+#: data/resources/ui/dialogs/process_dialog.ui:186 data/resources/ui/dialogs/settings_dialog.ui:200 src/ui/pages/processes/mod.rs:475
 msgid "Process ID"
-msgstr "Proses ID nömrəsi"
+msgstr "Proses ID-si"
 
-#: data/resources/ui/dialogs/process_dialog.ui:204 data/resources/ui/dialogs/settings_dialog.ui:290
-#: src/ui/pages/processes/mod.rs:786
+#: data/resources/ui/dialogs/process_dialog.ui:204 data/resources/ui/dialogs/settings_dialog.ui:290 src/ui/pages/processes/mod.rs:757
 msgid "Commandline"
 msgstr "Əmr sətri"
 
-#: data/resources/ui/dialogs/process_dialog.ui:213 data/resources/ui/dialogs/settings_dialog.ui:205
-#: src/ui/pages/processes/mod.rs:518
+#: data/resources/ui/dialogs/process_dialog.ui:213 data/resources/ui/dialogs/settings_dialog.ui:205 src/ui/pages/processes/mod.rs:489
 msgid "User"
 msgstr "İstifadəçi"
 
 #: data/resources/ui/dialogs/process_dialog.ui:222
 msgid "Control Group"
-msgstr "Qrupu idarə et"
+msgstr "İdarəetmə qrupu"
 
-#: data/resources/ui/dialogs/process_options_dialog.ui:7 data/resources/ui/pages/processes.ui:138
-#: data/resources/ui/pages/processes.ui:140
+#: data/resources/ui/dialogs/process_options_dialog.ui:7 data/resources/ui/pages/processes.ui:138 data/resources/ui/pages/processes.ui:140
 msgid "Process Options"
 msgstr "Proses seçimləri"
 
@@ -256,16 +210,13 @@ msgstr "Tətbiq et"
 
 #: data/resources/ui/dialogs/process_options_dialog.ui:71
 msgid "Niceness"
-msgstr ""
+msgstr "Nice dəyəri"
 
 #: data/resources/ui/dialogs/process_options_dialog.ui:72
-msgid ""
-"The priority of a process is given by its niceness. A lower niceness value correspond to a higher "
-"priority."
-msgstr ""
+msgid "The priority of a process is given by its niceness. A lower niceness value correspond to a higher priority."
+msgstr "Prosesin prioriteti onun nice dəyəri ilə müəyyən edilir. Nice dəyəri nə qədər aşağıdırsa, prioritet bir o qədər yüksəkdir."
 
-#: data/resources/ui/dialogs/process_options_dialog.ui:86 data/resources/ui/dialogs/settings_dialog.ui:275
-#: src/ui/pages/processes/mod.rs:730
+#: data/resources/ui/dialogs/process_options_dialog.ui:86 data/resources/ui/dialogs/settings_dialog.ui:275 src/ui/pages/processes/mod.rs:701
 msgid "Priority"
 msgstr "Prioritet"
 
@@ -296,11 +247,11 @@ msgstr "Çox aşağı"
 
 #: data/resources/ui/dialogs/process_options_dialog.ui:104
 msgid "Processor Affinity"
-msgstr ""
+msgstr "Prosessora bağlılıq"
 
 #: data/resources/ui/dialogs/process_options_dialog.ui:110
 msgid "Toggle All"
-msgstr "Hamısını aç-bağla"
+msgstr "Hamısını aç/bağla"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:7
 msgid "General"
@@ -312,11 +263,11 @@ msgstr "Vahidlər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:13
 msgid "Data Unit Prefix"
-msgstr ""
+msgstr "Verilən vahidinin prefiksi"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:17
 msgid "Decimal"
-msgstr ""
+msgstr "Onluq"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:18
 msgid "Binary"
@@ -344,7 +295,7 @@ msgstr "Faranheyt"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:47
 msgid "User Interface"
-msgstr "İstifadəçi araüzü"
+msgstr "İstifadəçi interfeysi"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:50
 msgid "Refresh Speed"
@@ -352,7 +303,7 @@ msgstr "Yenilənmə sürəti"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:51
 msgid "Higher refresh speeds can lead to higher processor usage"
-msgstr ""
+msgstr "Daha yüksək yenilənmə sürəti prosessorun daha çox istifadəsinə səbəb ola bilər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:55
 msgctxt "UI refresh speed"
@@ -381,63 +332,59 @@ msgstr "Çox sürətli"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:67
 msgid "Show Graph Grids"
-msgstr ""
+msgstr "Qrafik torlarını göstər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:72
 msgid "Graph Data Points"
-msgstr ""
+msgstr "Qrafikdəki verilən nöqtələri"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:88
 msgid "Sidebar Meter Type"
-msgstr ""
+msgstr "Yan paneldəki göstəricinin növü"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:92
 msgid "Bar"
-msgstr ""
+msgstr "Zolaq"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:93
 msgid "Graph"
-msgstr ""
+msgstr "Qrafik"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:101
 msgid "Normalize Processor Usage"
-msgstr ""
+msgstr "Prosessor istifadəsini normallaşdır"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:102
 msgid "If enabled, the total usage of all cores will be divided by the amount of cores"
-msgstr ""
+msgstr "Aktivləşdirildikdə, bütün nüvələrin ümumi istifadəsi nüvələrin sayına bölünəcək"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:112 data/resources/ui/window.ui:64
-#: data/resources/ui/window.ui:71 src/ui/pages/applications/mod.rs:140
+#: data/resources/ui/dialogs/settings_dialog.ui:112 data/resources/ui/window.ui:64 data/resources/ui/window.ui:71 src/ui/pages/applications/mod.rs:138
 msgid "Apps"
 msgstr "Tətbiqlər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:115 data/resources/ui/dialogs/settings_dialog.ui:197
 msgid "Information Columns"
-msgstr ""
+msgstr "Məlumat sütunları"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:173 data/resources/ui/dialogs/settings_dialog.ui:285
-#: src/ui/pages/applications/mod.rs:587 src/ui/pages/processes/mod.rs:771
+#: data/resources/ui/dialogs/settings_dialog.ui:173 data/resources/ui/dialogs/settings_dialog.ui:285 src/ui/pages/applications/mod.rs:588 src/ui/pages/processes/mod.rs:742
 msgid "Combined Memory"
-msgstr ""
+msgstr "Birləşmiş yaddaş"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:183 data/resources/ui/window.ui:104
-#: data/resources/ui/window.ui:111 src/ui/pages/processes/mod.rs:182
+#: data/resources/ui/dialogs/settings_dialog.ui:183 data/resources/ui/window.ui:104 data/resources/ui/window.ui:111 src/ui/pages/processes/mod.rs:180
 msgid "Processes"
 msgstr "Proseslər"
 
-#: data/resources/ui/dialogs/settings_dialog.ui:186 data/resources/ui/pages/cpu.ui:22
-#: data/resources/ui/pages/memory.ui:31 data/resources/ui/pages/processes.ui:56
+#: data/resources/ui/dialogs/settings_dialog.ui:186 data/resources/ui/pages/cpu.ui:22 data/resources/ui/pages/memory.ui:31 data/resources/ui/pages/processes.ui:56
 msgid "Options"
 msgstr "Seçimlər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:189
 msgid "Show Niceness Values"
-msgstr ""
+msgstr "Nice dəyərlərini göstər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:190
 msgid "Display priorities as niceness to allow for more fine-grained adjustments"
-msgstr ""
+msgstr "Daha dəqiq tənzimləmə üçün prioritetləri nice dəyəri kimi göstər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:300
 msgid "Devices"
@@ -445,43 +392,39 @@ msgstr "Cihazlar"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:303
 msgid "Drives"
-msgstr "Sürücülər"
+msgstr "Disklər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:306
 msgid "Show Virtual Drives"
-msgstr "Virtual sürücüləri göstər"
+msgstr "Virtual diskləri göstər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:307
 msgid "Virtual drives are for example ZFS volumes or mapped devices"
-msgstr ""
+msgstr "Virtual disklərə misal olaraq ZFS disk bölmələrini və ya xəritələnmiş cihazları göstərmək olar"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:317
 msgid "Show Virtual Network Interfaces"
-msgstr "Virtual şəbəkə araüzlərini göstər"
+msgstr "Virtual şəbəkə interfeyslərini göstər"
 
 #: data/resources/ui/dialogs/settings_dialog.ui:318
 msgid "Virtual network interfaces are for example bridges or VPN tunnels"
-msgstr ""
+msgstr "Virtual şəbəkə interfeyslərinə misal olaraq körpüləri və ya VPN tunellərini göstərmək olar"
 
-#: data/resources/ui/pages/applications.ui:6 data/resources/ui/pages/applications.ui:26
-#: src/ui/pages/applications/mod.rs:1014
+#: data/resources/ui/pages/applications.ui:6 data/resources/ui/pages/applications.ui:26 src/ui/pages/applications/mod.rs:1051
 msgid "Kill App"
-msgstr ""
+msgstr "Tətbiqi öldür"
 
-#: data/resources/ui/pages/applications.ui:10 data/resources/ui/pages/applications.ui:30
-#: src/ui/pages/applications/mod.rs:1013
+#: data/resources/ui/pages/applications.ui:10 data/resources/ui/pages/applications.ui:30 src/ui/pages/applications/mod.rs:1050
 msgid "Halt App"
-msgstr ""
+msgstr "Tətbiqi dayandır"
 
-#: data/resources/ui/pages/applications.ui:14 data/resources/ui/pages/applications.ui:34
-#: src/ui/pages/applications/mod.rs:1015
+#: data/resources/ui/pages/applications.ui:14 data/resources/ui/pages/applications.ui:34 src/ui/pages/applications/mod.rs:1052
 msgid "Continue App"
-msgstr "Tətbiqi davam etdi"
+msgstr "Tətbiqi davam etdir"
 
-#: data/resources/ui/pages/applications.ui:22 data/resources/ui/pages/applications.ui:101
-#: src/ui/pages/applications/mod.rs:1012
+#: data/resources/ui/pages/applications.ui:22 data/resources/ui/pages/applications.ui:101 src/ui/pages/applications/mod.rs:1049
 msgid "End App"
-msgstr "Tətbiqi sonlandır"
+msgstr "Tətbiqi bitir"
 
 #: data/resources/ui/pages/applications.ui:40 data/resources/ui/pages/processes.ui:62
 msgid "Information"
@@ -497,18 +440,17 @@ msgstr "Batareya sağlamlığı"
 
 #: data/resources/ui/pages/battery.ui:45
 msgid "Design Capacity"
-msgstr ""
+msgstr "Layihə tutumu"
 
 #: data/resources/ui/pages/battery.ui:54
 msgid "Charge Cycles"
-msgstr "Doldurma dövrləri"
+msgstr "Şarj dövrləri"
 
 #: data/resources/ui/pages/battery.ui:63
 msgid "Technology"
 msgstr "Texnologiya"
 
-#: data/resources/ui/pages/battery.ui:72 data/resources/ui/pages/gpu.ui:81
-#: data/resources/ui/pages/network.ui:58 data/resources/ui/pages/npu.ui:84
+#: data/resources/ui/pages/battery.ui:72 data/resources/ui/pages/gpu.ui:81 data/resources/ui/pages/network.ui:58 data/resources/ui/pages/npu.ui:84
 msgid "Manufacturer"
 msgstr "İstehsalçı"
 
@@ -522,19 +464,19 @@ msgstr "Cihaz"
 
 #: data/resources/ui/pages/cpu.ui:26
 msgid "Show Usages of Logical CPUs"
-msgstr ""
+msgstr "Məntiqi CPU-ların istifadəsini göstər"
 
 #: data/resources/ui/pages/cpu.ui:75 data/resources/ui/pages/gpu.ui:66 data/resources/ui/pages/npu.ui:69
 msgid "Sensors"
-msgstr ""
+msgstr "Sensorlar"
 
 #: data/resources/ui/pages/cpu.ui:90
 msgid "Max Frequency"
-msgstr ""
+msgstr "Maksimum tezlik"
 
 #: data/resources/ui/pages/cpu.ui:99
 msgid "Logical Cores"
-msgstr ""
+msgstr "Məntiqi nüvələr"
 
 #: data/resources/ui/pages/cpu.ui:108
 msgid "Physical Cores"
@@ -542,15 +484,15 @@ msgstr "Fiziki nüvələr"
 
 #: data/resources/ui/pages/cpu.ui:117
 msgid "Sockets"
-msgstr ""
+msgstr "Soketlər"
 
 #: data/resources/ui/pages/cpu.ui:126
 msgid "Uptime"
-msgstr ""
+msgstr "İşləmə müddəti"
 
 #: data/resources/ui/pages/cpu.ui:135
 msgid "Virtualization"
-msgstr ""
+msgstr "Virtuallaşdırma"
 
 #: data/resources/ui/pages/cpu.ui:144
 msgid "Architecture"
@@ -558,11 +500,11 @@ msgstr "Arxitektura"
 
 #: data/resources/ui/pages/drive.ui:38
 msgid "Total Read"
-msgstr "Ümumi oxunan"
+msgstr "Cəmi oxunan"
 
 #: data/resources/ui/pages/drive.ui:47
 msgid "Total Written"
-msgstr "Ümumi yazılan"
+msgstr "Cəmi yazılan"
 
 #: data/resources/ui/pages/drive.ui:57 data/resources/ui/pages/memory.ui:90
 msgid "Type"
@@ -574,47 +516,44 @@ msgstr "Tutum"
 
 #: data/resources/ui/pages/drive.ui:84
 msgid "Writable"
-msgstr "Yazılabilən"
+msgstr "Yazıla bilən"
 
 #: data/resources/ui/pages/drive.ui:93
 msgid "Removable"
-msgstr "Çıxarılabilən"
+msgstr "Çıxarıla bilən"
 
 #. Translators: "Link" refers to something like "PCIe 4.0 ×16"
-#: data/resources/ui/pages/drive.ui:102 data/resources/ui/pages/gpu.ui:113
-#: data/resources/ui/pages/network.ui:103 data/resources/ui/pages/npu.ui:116
+#: data/resources/ui/pages/drive.ui:102 data/resources/ui/pages/gpu.ui:113 data/resources/ui/pages/network.ui:103 data/resources/ui/pages/npu.ui:116
 msgid "Link"
 msgstr "Keçid"
 
 #: data/resources/ui/pages/gpu.ui:37
 msgid "GPU Frequency"
-msgstr "Qrafik prosessor tezliyi"
+msgstr "GPU tezliyi"
 
 #: data/resources/ui/pages/gpu.ui:50
 msgid "Video Memory Frequency"
 msgstr "Video yaddaş tezliyi"
 
-#: data/resources/ui/pages/gpu.ui:55 data/resources/ui/pages/npu.ui:58 src/ui/pages/battery.rs:220
-#: src/ui/pages/battery.rs:279
+#: data/resources/ui/pages/gpu.ui:55 data/resources/ui/pages/npu.ui:58 src/ui/pages/battery.rs:220 src/ui/pages/battery.rs:279
 msgid "Power Usage"
 msgstr "Enerji istifadəsi"
 
 #: data/resources/ui/pages/gpu.ui:90 data/resources/ui/pages/npu.ui:93
 msgid "PCI Slot"
-msgstr ""
+msgstr "PCI yuvası"
 
-#: data/resources/ui/pages/gpu.ui:99 data/resources/ui/pages/network.ui:67
-#: data/resources/ui/pages/npu.ui:102
+#: data/resources/ui/pages/gpu.ui:99 data/resources/ui/pages/network.ui:67 data/resources/ui/pages/npu.ui:102
 msgid "Driver Used"
-msgstr ""
+msgstr "İstifadə olunan sürücü"
 
 #: data/resources/ui/pages/gpu.ui:108 data/resources/ui/pages/npu.ui:111
 msgid "Max Power Cap"
-msgstr ""
+msgstr "Maksimum güc həddi"
 
 #: data/resources/ui/pages/memory.ui:9
 msgid "You need to authenticate to see memory properties"
-msgstr ""
+msgstr "Yaddaşın xüsusiyyətlərini görmək üçün kimliyinizi doğrulamalısınız"
 
 #: data/resources/ui/pages/memory.ui:10
 msgid "Authenticate"
@@ -622,15 +561,15 @@ msgstr "Kimliyi doğrula"
 
 #: data/resources/ui/pages/memory.ui:35
 msgid "Show Swap Devices"
-msgstr ""
+msgstr "Mübadilə cihazlarını göstər"
 
 #: data/resources/ui/pages/memory.ui:54
 msgid "Swap Devices"
-msgstr ""
+msgstr "Mübadilə cihazları"
 
 #: data/resources/ui/pages/memory.ui:63
 msgid "Slots Used"
-msgstr ""
+msgstr "İstifadə olunan yuvalar"
 
 #: data/resources/ui/pages/memory.ui:72
 msgid "Speed"
@@ -638,27 +577,27 @@ msgstr "Sürət"
 
 #: data/resources/ui/pages/memory.ui:81
 msgid "Form Factor"
-msgstr ""
+msgstr "Forma faktoru"
 
 #: data/resources/ui/pages/memory.ui:99
 msgid "Type Detail"
-msgstr ""
+msgstr "Növün təfərrüatı"
 
 #: data/resources/ui/pages/network.ui:35
 msgid "Total Received"
-msgstr "Ümumi qəbul edilən"
+msgstr "Cəmi qəbul edilən"
 
 #: data/resources/ui/pages/network.ui:44
 msgid "Total Sent"
-msgstr "Ümumi göndərilən"
+msgstr "Cəmi göndərilən"
 
 #: data/resources/ui/pages/network.ui:76
 msgid "Interface"
-msgstr "Araüz"
+msgstr "İnterfeys"
 
 #: data/resources/ui/pages/network.ui:85
 msgid "Hardware Address"
-msgstr ""
+msgstr "Aparat ünvanı"
 
 #: data/resources/ui/pages/network.ui:94
 msgid "Network Name"
@@ -666,55 +605,51 @@ msgstr "Şəbəkə adı"
 
 #: data/resources/ui/pages/network.ui:112
 msgid "Link Speed"
-msgstr "Keçid sürəti"
+msgstr "Bağlantı sürəti"
 
 #: data/resources/ui/pages/npu.ui:31
 msgid "NPU Frequency"
-msgstr ""
+msgstr "NPU tezliyi"
 
 #: data/resources/ui/pages/npu.ui:40
 msgid "Performance"
-msgstr "Performans"
+msgstr "Məhsuldarlıq"
 
 #: data/resources/ui/pages/npu.ui:53
 msgid "Memory Frequency"
 msgstr "Yaddaş tezliyi"
 
-#: data/resources/ui/pages/processes.ui:6 data/resources/ui/pages/processes.ui:42
-#: src/ui/pages/processes/mod.rs:1334
+#: data/resources/ui/pages/processes.ui:6 data/resources/ui/pages/processes.ui:42 src/ui/pages/processes/mod.rs:1340
 msgid "Kill Process"
-msgstr ""
+msgstr "Prosesi öldür"
 
-#: data/resources/ui/pages/processes.ui:10 data/resources/ui/pages/processes.ui:46
-#: src/ui/pages/processes/mod.rs:1333
+#: data/resources/ui/pages/processes.ui:10 data/resources/ui/pages/processes.ui:46 src/ui/pages/processes/mod.rs:1339
 msgid "Halt Process"
-msgstr ""
+msgstr "Prosesi dayandır"
 
-#: data/resources/ui/pages/processes.ui:14 data/resources/ui/pages/processes.ui:50
-#: src/ui/pages/processes/mod.rs:1335
+#: data/resources/ui/pages/processes.ui:14 data/resources/ui/pages/processes.ui:50 src/ui/pages/processes/mod.rs:1341
 msgid "Continue Process"
 msgstr "Prosesi davam etdir"
 
 #: data/resources/ui/pages/processes.ui:22 data/resources/ui/pages/processes.ui:74
 msgid "Kill Processes"
-msgstr ""
+msgstr "Prosesləri öldür"
 
 #: data/resources/ui/pages/processes.ui:26 data/resources/ui/pages/processes.ui:78
 msgid "Halt Processes"
-msgstr ""
+msgstr "Prosesləri dayandır"
 
 #: data/resources/ui/pages/processes.ui:30 data/resources/ui/pages/processes.ui:82
 msgid "Continue Processes"
 msgstr "Prosesləri davam etdir"
 
-#: data/resources/ui/pages/processes.ui:38 data/resources/ui/pages/processes.ui:162
-#: src/ui/pages/processes/mod.rs:821 src/ui/pages/processes/mod.rs:1332
+#: data/resources/ui/pages/processes.ui:38 data/resources/ui/pages/processes.ui:162 src/ui/pages/processes/mod.rs:792 src/ui/pages/processes/mod.rs:1338
 msgid "End Process"
-msgstr "Prosesi sonlandır"
+msgstr "Prosesi bitir"
 
-#: data/resources/ui/pages/processes.ui:70 src/ui/pages/processes/mod.rs:825
+#: data/resources/ui/pages/processes.ui:70 src/ui/pages/processes/mod.rs:796
 msgid "End Processes"
-msgstr "Prosesi sonlandır"
+msgstr "Prosesləri bitir"
 
 #: data/resources/ui/pages/processes.ui:107
 msgid "Search processes"
@@ -728,7 +663,7 @@ msgstr "Ümumi"
 #: data/resources/ui/shortcuts.ui:9
 msgctxt "shortcut window"
 msgid "Preferences"
-msgstr "Tərcihlər"
+msgstr "Seçimlər"
 
 #: data/resources/ui/shortcuts.ui:15
 msgctxt "shortcut window"
@@ -743,51 +678,56 @@ msgstr "Çıx"
 #: data/resources/ui/shortcuts.ui:27
 msgctxt "shortcut window"
 msgid "Toggle Sidebar"
-msgstr "Yan paneri aç-bağla"
+msgstr "Yan paneli aç/bağla"
 
-#: data/resources/ui/shortcuts.ui:35
+#: data/resources/ui/shortcuts.ui:33
+msgctxt "shortcut window"
+msgid "Open Context Menu"
+msgstr "Kontekst menyusunu aç"
+
+#: data/resources/ui/shortcuts.ui:41
 msgctxt "shortcut window"
 msgid "Apps/Processes"
 msgstr "Tətbiqlər/proseslər"
 
-#: data/resources/ui/shortcuts.ui:38
-msgctxt "shortcut window"
-msgid "Toggle Search Field"
-msgstr "Axtarış sahəsini aç-bağla"
-
 #: data/resources/ui/shortcuts.ui:44
 msgctxt "shortcut window"
-msgid "End App/Process"
-msgstr "Tətbiqi/prosesi sonlandır"
+msgid "Toggle Search Field"
+msgstr "Axtarış sahəsini aç/bağla"
 
 #: data/resources/ui/shortcuts.ui:50
 msgctxt "shortcut window"
-msgid "Kill App/Process"
-msgstr ""
+msgid "End App/Process"
+msgstr "Tətbiqi/prosesi bitir"
 
 #: data/resources/ui/shortcuts.ui:56
 msgctxt "shortcut window"
-msgid "Halt App/Process"
-msgstr ""
+msgid "Kill App/Process"
+msgstr "Tətbiqi/prosesi öldür"
 
 #: data/resources/ui/shortcuts.ui:62
+msgctxt "shortcut window"
+msgid "Halt App/Process"
+msgstr "Tətbiqi/prosesi dayandır"
+
+#: data/resources/ui/shortcuts.ui:68
 msgctxt "shortcut window"
 msgid "Continue App/Process"
 msgstr "Tətbiqi/prosesi davam etdir"
 
-#: data/resources/ui/shortcuts.ui:68
+#: data/resources/ui/shortcuts.ui:74
 msgctxt "shortcut window"
 msgid "Show Information for App/Process"
-msgstr "Tətbiq/proses məlumatlarını göstər"
+msgstr "Tətbiqin/prosesin məlumatını göstər"
 
-#: data/resources/ui/shortcuts.ui:74
+#: data/resources/ui/shortcuts.ui:80
 msgctxt "shortcut window"
 msgid "Show Process Options"
 msgstr "Proses seçimlərini göstər"
 
 #: data/resources/ui/window.ui:6
 msgid "_Preferences"
-msgstr "_Tərcihlər"
+msgstr "_Seçimlər"
 
 #: data/resources/ui/window.ui:10
 msgid "_Keyboard Shortcuts"
@@ -807,13 +747,13 @@ msgstr "Axtar"
 
 #: data/resources/ui/window.ui:89 data/resources/ui/window.ui:129
 msgid "Toggle search field"
-msgstr "Axtarış sahəsini aç-bağla"
+msgstr "Axtarış sahəsini aç/bağla"
 
 #. Translator credits. Replace "translator-credits" with your name/username, and optionally an email or URL.
 #. One name per line, please do not remove previous names.
-#: src/application.rs:297
+#: src/application.rs:309
 msgid "translator-credits"
-msgstr "Nicat Məmmədov <nicat.m@pm.me>"
+msgstr "Ramal Rahimov <jhonaluman@gmail.com>"
 
 #: src/devices/app.rs:256
 msgid "System Processes"
@@ -821,11 +761,11 @@ msgstr "Sistem prosesləri"
 
 #: src/devices/battery.rs:92
 msgid "Charging"
-msgstr "Doldurulur"
+msgstr "Şarj olunur"
 
 #: src/devices/battery.rs:93
 msgid "Discharging"
-msgstr ""
+msgstr "Boşalır"
 
 #: src/devices/battery.rs:94
 msgid "Empty"
@@ -833,7 +773,7 @@ msgstr "Boş"
 
 #: src/devices/battery.rs:95
 msgid "Full"
-msgstr "Dolu"
+msgstr "Tam"
 
 #: src/devices/battery.rs:96
 msgid "Unknown"
@@ -841,7 +781,7 @@ msgstr "Naməlum"
 
 #: src/devices/battery.rs:142
 msgid "Nickel-Metal Hydride"
-msgstr "Nikel-Metal Hidrid"
+msgstr "Nikel-metal hidrid"
 
 #: src/devices/battery.rs:143
 msgid "Nickel-Cadmium"
@@ -853,7 +793,7 @@ msgstr "Nikel-sink"
 
 #: src/devices/battery.rs:145
 msgid "Lead-Acid"
-msgstr ""
+msgstr "Cihazşın-turşu"
 
 #: src/devices/battery.rs:146
 msgid "Lithium-Ion"
@@ -861,39 +801,19 @@ msgstr "Litium-ion"
 
 #: src/devices/battery.rs:147
 msgid "Lithium Iron Phosphate"
-msgstr "Litium Dəmir Fosfat"
+msgstr "Litium-dəmir-fosfat"
 
 #: src/devices/battery.rs:148
 msgid "Lithium Polymer"
-msgstr "Litium Polimer"
+msgstr "Litium-polimer"
 
 #: src/devices/battery.rs:149
 msgid "Rechargeable Alkaline Managanese"
-msgstr ""
+msgstr "Doldurulan qələvi manqan"
 
-#: src/devices/battery.rs:150 src/devices/drive.rs:136 src/devices/gpu/mod.rs:279
-#: src/devices/gpu/mod.rs:289 src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167
-#: src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266 src/ui/dialogs/app_dialog.rs:155
-#: src/ui/dialogs/process_dialog.rs:133 src/ui/dialogs/process_dialog.rs:137
-#: src/ui/dialogs/process_dialog.rs:146 src/ui/dialogs/process_dialog.rs:148
-#: src/ui/dialogs/process_dialog.rs:171 src/ui/dialogs/process_dialog.rs:178
-#: src/ui/dialogs/process_dialog.rs:185 src/ui/dialogs/process_dialog.rs:192
-#: src/ui/pages/applications/mod.rs:466 src/ui/pages/applications/mod.rs:494 src/ui/pages/battery.rs:208
-#: src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234 src/ui/pages/battery.rs:237
-#: src/ui/pages/battery.rs:272 src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281
-#: src/ui/pages/cpu.rs:287 src/ui/pages/cpu.rs:293 src/ui/pages/cpu.rs:299 src/ui/pages/cpu.rs:303
-#: src/ui/pages/cpu.rs:306 src/ui/pages/cpu.rs:344 src/ui/pages/drive.rs:375 src/ui/pages/gpu.rs:250
-#: src/ui/pages/gpu.rs:257 src/ui/pages/gpu.rs:318 src/ui/pages/gpu.rs:321 src/ui/pages/gpu.rs:332
-#: src/ui/pages/gpu.rs:346 src/ui/pages/memory.rs:289 src/ui/pages/memory.rs:290 src/ui/pages/memory.rs:294
-#: src/ui/pages/memory.rs:295 src/ui/pages/memory.rs:299 src/ui/pages/memory.rs:300
-#: src/ui/pages/memory.rs:328 src/ui/pages/network.rs:253 src/ui/pages/network.rs:260
-#: src/ui/pages/network.rs:267 src/ui/pages/network.rs:273 src/ui/pages/network.rs:276
-#: src/ui/pages/network.rs:286 src/ui/pages/network.rs:295 src/ui/pages/network.rs:304
-#: src/ui/pages/network.rs:383 src/ui/pages/network.rs:397 src/ui/pages/processes/mod.rs:574
-#: src/ui/pages/processes/mod.rs:589 src/ui/pages/processes/mod.rs:604 src/ui/pages/processes/mod.rs:619
-#: src/ui/pages/processes/mod.rs:743 src/ui/pages/processes/mod.rs:745 src/utils/units.rs:354
+#: src/devices/battery.rs:150 src/devices/drive.rs:136 src/devices/gpu/mod.rs:279 src/devices/gpu/mod.rs:289 src/devices/link/mod.rs:54 src/devices/link/wifi.rs:167 src/devices/npu/mod.rs:260 src/devices/npu/mod.rs:266 src/ui/dialogs/app_dialog.rs:145 src/ui/dialogs/process_dialog.rs:133 src/ui/dialogs/process_dialog.rs:137 src/ui/dialogs/process_dialog.rs:146 src/ui/dialogs/process_dialog.rs:148 src/ui/dialogs/process_dialog.rs:171 src/ui/dialogs/process_dialog.rs:178 src/ui/dialogs/process_dialog.rs:185 src/ui/dialogs/process_dialog.rs:192 src/ui/pages/applications/mod.rs:459 src/ui/pages/applications/mod.rs:489 src/ui/pages/battery.rs:208 src/ui/pages/battery.rs:228 src/ui/pages/battery.rs:234 src/ui/pages/battery.rs:237 src/ui/pages/battery.rs:272 src/ui/pages/cpu.rs:246 src/ui/pages/cpu.rs:261 src/ui/pages/cpu.rs:281 src/ui/pages/cpu.rs:287 src/ui/pages/cpu.rs:293 src/ui/pages/cpu.rs:299 src/ui/pages/cpu.rs:303 src/ui/pages/cpu.rs:306 src/ui/pages/cpu.rs:344 src/ui/pages/drive.rs:375 src/ui/pages/gpu.rs:250 src/ui/pages/gpu.rs:257 src/ui/pages/gpu.rs:318 src/ui/pages/gpu.rs:321 src/ui/pages/gpu.rs:332 src/ui/pages/gpu.rs:346 src/ui/pages/memory.rs:289 src/ui/pages/memory.rs:290 src/ui/pages/memory.rs:294 src/ui/pages/memory.rs:295 src/ui/pages/memory.rs:299 src/ui/pages/memory.rs:300 src/ui/pages/memory.rs:328 src/ui/pages/network.rs:253 src/ui/pages/network.rs:260 src/ui/pages/network.rs:267 src/ui/pages/network.rs:273 src/ui/pages/network.rs:276 src/ui/pages/network.rs:286 src/ui/pages/network.rs:295 src/ui/pages/network.rs:304 src/ui/pages/network.rs:383 src/ui/pages/network.rs:397 src/ui/pages/processes/mod.rs:545 src/ui/pages/processes/mod.rs:560 src/ui/pages/processes/mod.rs:575 src/ui/pages/processes/mod.rs:590 src/ui/pages/processes/mod.rs:714 src/ui/pages/processes/mod.rs:716 src/utils/units.rs:354
 msgid "N/A"
-msgstr ""
+msgstr "Yoxdur"
 
 #: src/devices/battery.rs:252 src/ui/pages/battery.rs:105
 msgid "Battery"
@@ -906,39 +826,39 @@ msgstr "{} batareya"
 
 #: src/devices/drive.rs:128 src/devices/drive.rs:207
 msgid "CD/DVD/Blu-ray Drive"
-msgstr "CD/DVD/Blu-ray sürücüsü"
+msgstr "CD/DVD/Blu-ray diski"
 
 #: src/devices/drive.rs:129
 msgid "eMMC Storage"
-msgstr ""
+msgstr "eMMC yaddaş sahəsi"
 
 #: src/devices/drive.rs:130
 msgid "Flash Storage"
-msgstr ""
+msgstr "Fləş yaddaş sahəsi"
 
 #: src/devices/drive.rs:131 src/devices/drive.rs:208
 msgid "Floppy Drive"
-msgstr ""
+msgstr "Disket sürücüsü"
 
 #: src/devices/drive.rs:132
 msgid "Hard Disk Drive"
-msgstr "Sərt disk sürücüsü"
+msgstr "Sərt disk (HDD)"
 
 #: src/devices/drive.rs:133
 msgid "Loop Device"
-msgstr ""
+msgstr "Loop cihazı"
 
 #: src/devices/drive.rs:134
 msgid "Mapped Device"
-msgstr ""
+msgstr "Xəritələnmiş cihaz"
 
 #: src/devices/drive.rs:135
 msgid "NVMe Drive"
-msgstr "NVMe sürücüsü"
+msgstr "NVMe diski"
 
 #: src/devices/drive.rs:137
 msgid "Software Raid"
-msgstr ""
+msgstr "Proqram RAID-i"
 
 #: src/devices/drive.rs:138
 msgid "RAM Disk"
@@ -946,50 +866,50 @@ msgstr "RAM diski"
 
 #: src/devices/drive.rs:139
 msgid "Solid State Drive"
-msgstr "Bərkcismli yaddaş qurğusu"
+msgstr "Bərk cisimli disk (SSD)"
 
 #: src/devices/drive.rs:140
 msgid "ZFS Volume"
-msgstr ""
+msgstr "ZFS disk bölməsi"
 
 #: src/devices/drive.rs:141
 msgid "Compressed RAM Disk (zram)"
-msgstr ""
+msgstr "Sıxılmış RAM diski (zram)"
 
 #: src/devices/drive.rs:209
 #, rust-format
 msgid "{} Loop Device"
-msgstr ""
+msgstr "{} Loop cihazı"
 
 #: src/devices/drive.rs:210
 #, rust-format
 msgid "{} Mapped Device"
-msgstr ""
+msgstr "{} xəritələnmiş cihaz"
 
 #: src/devices/drive.rs:211
 #, rust-format
 msgid "{} RAID"
-msgstr ""
+msgstr "{} RAID"
 
 #: src/devices/drive.rs:212
 #, rust-format
 msgid "{} RAM Disk"
-msgstr ""
+msgstr "{} RAM diski"
 
 #: src/devices/drive.rs:213
 #, rust-format
 msgid "{} zram Device"
-msgstr ""
+msgstr "{} zram cihazı"
 
 #: src/devices/drive.rs:214
 #, rust-format
 msgid "{} ZFS Volume"
-msgstr "{} ZFS həcmi"
+msgstr "{} ZFS disk bölməsi"
 
 #: src/devices/drive.rs:215
 #, rust-format
 msgid "{} Drive"
-msgstr "{} sürücü"
+msgstr "{} disk"
 
 #: src/devices/link/wifi.rs:156
 #, rust-format
@@ -999,7 +919,7 @@ msgstr "Qəbul: {}"
 #: src/devices/link/wifi.rs:157
 #, rust-format
 msgid "Send: {}"
-msgstr "Göndər: {}"
+msgstr "Göndərmə: {}"
 
 #: src/devices/network.rs:131
 msgid "Bluetooth Tether"
@@ -1011,19 +931,19 @@ msgstr "Şəbəkə körpüsü"
 
 #: src/devices/network.rs:133
 msgid "Ethernet Connection"
-msgstr ""
+msgstr "Ethernet bağlantısı"
 
 #: src/devices/network.rs:134
 msgid "Docker Bridge"
-msgstr ""
+msgstr "Docker körpüsü"
 
 #: src/devices/network.rs:135
 msgid "InfiniBand Connection"
-msgstr ""
+msgstr "InfiniBand bağlantısı"
 
 #: src/devices/network.rs:136
 msgid "Incus Bridge"
-msgstr ""
+msgstr "Incus körpüsü"
 
 #: src/devices/network.rs:137
 msgid "LXC Bridge"
@@ -1035,19 +955,19 @@ msgstr "LXD körpüsü"
 
 #: src/devices/network.rs:139
 msgid "Serial Line IP Connection"
-msgstr ""
+msgstr "Serial Line IP bağlantısı"
 
 #: src/devices/network.rs:140
 msgid "VM Network Interface"
-msgstr ""
+msgstr "VM şəbəkə interfeysi"
 
 #: src/devices/network.rs:141
 msgid "Virtual Ethernet Device"
-msgstr ""
+msgstr "Virtual Ethernet cihazı"
 
 #: src/devices/network.rs:142
 msgid "VM Network Bridge"
-msgstr ""
+msgstr "VM şəbəkə körpüsü"
 
 #: src/devices/network.rs:143
 msgid "VPN Tunnel"
@@ -1067,87 +987,82 @@ msgstr "WWAN bağlantısı"
 
 #: src/devices/network.rs:147 src/ui/pages/network.rs:128
 msgid "Network Interface"
-msgstr "Şəbəkə araüzü"
+msgstr "Şəbəkə interfeysi"
 
-#: src/ui/dialogs/process_options_dialog.rs:146 src/ui/pages/cpu.rs:260 src/ui/pages/cpu.rs:421
-#: src/ui/pages/cpu.rs:425
+#: src/ui/dialogs/process_options_dialog.rs:146 src/ui/pages/cpu.rs:260 src/ui/pages/cpu.rs:421 src/ui/pages/cpu.rs:425
 #, rust-format
 msgid "CPU {}"
-msgstr ""
+msgstr "CPU {}"
 
-#: src/ui/pages/applications/application_entry.rs:188 src/ui/pages/processes/process_entry.rs:211
+#: src/ui/pages/applications/application_entry.rs:161 src/ui/pages/processes/process_entry.rs:186
 msgid "No"
-msgstr "Yox"
+msgstr "Xeyr"
 
-#: src/ui/pages/applications/application_entry.rs:189 src/ui/pages/processes/process_entry.rs:212
+#: src/ui/pages/applications/application_entry.rs:162 src/ui/pages/processes/process_entry.rs:187
 msgid "Yes (AppImage)"
-msgstr "Hə (AppImage)"
+msgstr "Bəli (AppImage)"
 
-#: src/ui/pages/applications/application_entry.rs:190 src/ui/pages/processes/process_entry.rs:213
+#: src/ui/pages/applications/application_entry.rs:163 src/ui/pages/processes/process_entry.rs:188
 msgid "Yes (Flatpak)"
-msgstr "Hə (Flatpak)"
+msgstr "Bəli (Flatpak)"
 
 #. Translators: "Portable" is the name of the containerization method used, please keep it as is
-#: src/ui/pages/applications/application_entry.rs:192 src/ui/pages/processes/process_entry.rs:215
+#: src/ui/pages/applications/application_entry.rs:165 src/ui/pages/processes/process_entry.rs:190
 msgid "Yes (Portable)"
-msgstr "Hə (Portable)"
+msgstr "Bəli (Portable)"
 
-#: src/ui/pages/applications/application_entry.rs:193 src/ui/pages/processes/process_entry.rs:216
+#: src/ui/pages/applications/application_entry.rs:166 src/ui/pages/processes/process_entry.rs:191
 msgid "Yes (Snap)"
-msgstr "Hə (Snap)"
+msgstr "Bəli (Snap)"
 
-#: src/ui/pages/applications/mod.rs:848
+#: src/ui/pages/applications/mod.rs:850
 #, rust-format
 msgid "Running Apps: {}"
-msgstr "Çalışan tətbiqlər: {}"
+msgstr "İşləyən tətbiqlər: {}"
 
-#: src/ui/pages/applications/mod.rs:888 src/ui/pages/processes/mod.rs:1172
+#: src/ui/pages/applications/mod.rs:890 src/ui/pages/processes/mod.rs:1143
 msgid "Cancel"
-msgstr "İmtina"
+msgstr "İmtina et"
 
-#: src/ui/pages/applications/mod.rs:934
+#: src/ui/pages/applications/mod.rs:936
 msgid "App"
 msgstr "Tətbiq"
 
-#: src/ui/pages/applications/mod.rs:990 src/ui/pages/processes/mod.rs:1281
+#: src/ui/pages/applications/mod.rs:1027 src/ui/pages/processes/mod.rs:1287
 #, rust-format
 msgid "End {}?"
-msgstr "{} sonlandırılsın?"
+msgstr "{} bitirilsin?"
 
-#: src/ui/pages/applications/mod.rs:991 src/ui/pages/processes/mod.rs:1282
+#: src/ui/pages/applications/mod.rs:1028 src/ui/pages/processes/mod.rs:1288
 #, rust-format
 msgid "Halt {}?"
-msgstr ""
+msgstr "{} dayandırılsın?"
 
-#: src/ui/pages/applications/mod.rs:992 src/ui/pages/processes/mod.rs:1283
+#: src/ui/pages/applications/mod.rs:1029 src/ui/pages/processes/mod.rs:1289
 #, rust-format
 msgid "Kill {}?"
-msgstr ""
+msgstr "{} öldürülsün?"
 
-#: src/ui/pages/applications/mod.rs:993 src/ui/pages/processes/mod.rs:1284
+#: src/ui/pages/applications/mod.rs:1030 src/ui/pages/processes/mod.rs:1290
 #, rust-format
 msgid "Continue {}?"
 msgstr "{} davam etdirilsin?"
 
-#: src/ui/pages/applications/mod.rs:999 src/ui/pages/processes/mod.rs:1319
+#: src/ui/pages/applications/mod.rs:1036 src/ui/pages/processes/mod.rs:1325
 msgid "Unsaved work might be lost"
-msgstr ""
+msgstr "Saxlanılmamış işlər itə bilər"
 
-#: src/ui/pages/applications/mod.rs:1001
-msgid ""
-"Halting an app can come with serious risks such as losing data and security implications. Use with "
-"caution."
-msgstr ""
+#: src/ui/pages/applications/mod.rs:1038
+msgid "Halting an app can come with serious risks such as losing data and security implications. Use with caution."
+msgstr "Tətbiqin dayandırılması verilənlərin itməsi və təhlükəsizlik problemləri kimi ciddi risklər yarada bilər. Ehtiyatla istifadə edin."
 
-#: src/ui/pages/applications/mod.rs:1004
-msgid ""
-"Killing an app can come with serious risks such as losing data and security implications. Use with "
-"caution."
-msgstr ""
+#: src/ui/pages/applications/mod.rs:1041
+msgid "Killing an app can come with serious risks such as losing data and security implications. Use with caution."
+msgstr "Tətbiqin öldürülməsi verilənlərin itməsi və təhlükəsizlik problemləri kimi ciddi risklər yarada bilər. Ehtiyatla istifadə edin."
 
 #: src/ui/pages/battery.rs:213 src/ui/pages/battery.rs:259
 msgid "Battery Charge"
-msgstr "Batareya doldurması"
+msgstr "Batareyanın şarjı"
 
 #: src/ui/pages/cpu.rs:245 src/ui/pages/gpu.rs:217
 msgid "Total Usage"
@@ -1159,11 +1074,11 @@ msgstr "Temperatur"
 
 #: src/ui/pages/drive.rs:128
 msgid "Drive"
-msgstr "Sürücü"
+msgstr "Disk"
 
 #: src/ui/pages/drive.rs:238
 msgid "Drive Activity"
-msgstr ""
+msgstr "Diskin fəaliyyəti"
 
 #: src/ui/pages/drive.rs:245 src/ui/pages/drive.rs:379
 msgid "Read Speed"
@@ -1175,15 +1090,15 @@ msgstr "Yazma sürəti"
 
 #: src/ui/pages/gpu.rs:225
 msgid "Video Encoder/Decoder Usage"
-msgstr ""
+msgstr "Video kodlaşdırıcı/dekoder istifadəsi"
 
 #: src/ui/pages/gpu.rs:231
 msgid "Video Encoder Usage"
-msgstr ""
+msgstr "Video kodlaşdırıcının istifadəsi"
 
 #: src/ui/pages/gpu.rs:236
 msgid "Video Decoder Usage"
-msgstr ""
+msgstr "Video dekoderin istifadəsi"
 
 #: src/ui/pages/gpu.rs:241
 msgid "Video Memory Usage"
@@ -1197,7 +1112,7 @@ msgstr "{} / {}"
 #: src/ui/pages/memory.rs:327
 #, rust-format
 msgid "{} MT/s"
-msgstr ""
+msgstr "{} MT/san"
 
 #: src/ui/pages/memory.rs:418
 msgid "Memory Usage"
@@ -1210,7 +1125,7 @@ msgstr "{} · {} · Prioritet: {}"
 
 #: src/ui/pages/memory.rs:505
 msgid "Swap Usage"
-msgstr ""
+msgstr "Mübadilə yaddaşının istifadəsi"
 
 #: src/ui/pages/network.rs:242 src/ui/pages/network.rs:407
 msgid "Receiving"
@@ -1220,167 +1135,163 @@ msgstr "Qəbul edilir"
 msgid "Sending"
 msgstr "Göndərilir"
 
-#: src/ui/pages/processes/mod.rs:1123
+#: src/ui/pages/processes/mod.rs:1094
 #, rust-format
 msgid "Running Processes: {}"
-msgstr "Çalışan proseslər: {}"
+msgstr "İşləyən proseslər: {}"
 
-#: src/ui/pages/processes/mod.rs:1221
+#: src/ui/pages/processes/mod.rs:1192
 msgid "Process"
 msgstr "Proses"
 
-#: src/ui/pages/processes/mod.rs:1291
+#: src/ui/pages/processes/mod.rs:1297
 #, rust-format
 msgid "End process?"
 msgid_plural "End {} processes?"
 msgstr[0] "Proses sonlandırılsın?"
 msgstr[1] "{} proses sonlandırılsın?"
 
-#: src/ui/pages/processes/mod.rs:1297
+#: src/ui/pages/processes/mod.rs:1303
 #, rust-format
 msgid "Halt process?"
 msgid_plural "Halt {} processes?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses dayandırılsın?"
+msgstr[1] "{} proses dayandırılsın?"
 
-#: src/ui/pages/processes/mod.rs:1303 src/ui/pages/processes/mod.rs:1309
+#: src/ui/pages/processes/mod.rs:1309 src/ui/pages/processes/mod.rs:1315
 #, rust-format
 msgid "Kill process?"
 msgid_plural "Kill {} processes?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses öldürülsün?"
+msgstr[1] "{} proses öldürülsün?"
 
-#: src/ui/pages/processes/mod.rs:1321
-msgid ""
-"Halting a process can come with serious risks such as losing data and security implications. Use with "
-"caution."
-msgstr ""
+#: src/ui/pages/processes/mod.rs:1327
+msgid "Halting a process can come with serious risks such as losing data and security implications. Use with caution."
+msgstr "Prosesin dayandırılması verilənlərin itməsi və təhlükəsizlik problemləri kimi ciddi risklər yarada bilər. Ehtiyatla istifadə edin."
 
-#: src/ui/pages/processes/mod.rs:1324
-msgid ""
-"Killing a process can come with serious risks such as losing data and security implications. Use with "
-"caution."
-msgstr ""
+#: src/ui/pages/processes/mod.rs:1330
+msgid "Killing a process can come with serious risks such as losing data and security implications. Use with caution."
+msgstr "Prosesin öldürülməsi verilənlərin itməsi və təhlükəsizlik problemləri kimi ciddi risklər yarada bilər. Ehtiyatla istifadə edin."
 
-#: src/ui/window.rs:471
+#: src/ui/window.rs:485
 #, rust-format
 msgid "GPU {}"
-msgstr ""
+msgstr "GPU {}"
 
-#: src/ui/window.rs:500
+#: src/ui/window.rs:514
 #, rust-format
 msgid "NPU {}"
-msgstr ""
+msgstr "NPU {}"
 
-#: src/ui/window.rs:502
+#: src/ui/window.rs:516
 msgid "NPU"
-msgstr ""
+msgstr "NPU"
 
-#: src/ui/window.rs:1200
+#: src/ui/window.rs:1214
 #, rust-format
 msgid "Successfully adjusted {}"
-msgstr ""
+msgstr "{} uğurla tənzimləndi"
 
-#: src/ui/window.rs:1201
+#: src/ui/window.rs:1215
 #, rust-format
 msgid "There was a problem adjusting {}"
-msgstr ""
+msgstr "{} tənzimlənərkən problem yarandı"
 
-#: src/ui/window.rs:1283
+#: src/ui/window.rs:1297
 #, rust-format
 msgid "Successfully ended {}"
-msgstr ""
+msgstr "{} uğurla bitirildi"
 
-#: src/ui/window.rs:1284
+#: src/ui/window.rs:1298
 #, rust-format
 msgid "Successfully halted {}"
-msgstr ""
-
-#: src/ui/window.rs:1285
-#, rust-format
-msgid "Successfully killed {}"
-msgstr ""
-
-#: src/ui/window.rs:1286
-#, rust-format
-msgid "Successfully continued {}"
-msgstr ""
-
-#: src/ui/window.rs:1293
-#, rust-format
-msgid "Successfully ended the process"
-msgid_plural "Successfully ended {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr "{} uğurla dayandırıldı"
 
 #: src/ui/window.rs:1299
 #, rust-format
+msgid "Successfully killed {}"
+msgstr "{} uğurla öldürüldü"
+
+#: src/ui/window.rs:1300
+#, rust-format
+msgid "Successfully continued {}"
+msgstr "{} uğurla davam etdirildi"
+
+#: src/ui/window.rs:1307
+#, rust-format
+msgid "Successfully ended the process"
+msgid_plural "Successfully ended {} processes"
+msgstr[0] "Proses uğurla bitirildi"
+msgstr[1] "{} proses uğurla bitirildi"
+
+#: src/ui/window.rs:1313
+#, rust-format
 msgid "Successfully halted the process"
 msgid_plural "Successfully halted {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses uğurla dayandırıldı"
+msgstr[1] "{} proses uğurla dayandırıldı"
 
-#: src/ui/window.rs:1305
+#: src/ui/window.rs:1319
 #, rust-format
 msgid "Successfully killed the process"
 msgid_plural "Successfully killed {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses uğurla öldürüldü"
+msgstr[1] "{} proses uğurla öldürüldü"
 
-#: src/ui/window.rs:1311
+#: src/ui/window.rs:1325
 #, rust-format
 msgid "Successfully continued the process"
 msgid_plural "Successfully continued {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses uğurla davam etdirildi"
+msgstr[1] "{} proses uğurla davam etdirildi"
 
-#: src/ui/window.rs:1322
+#: src/ui/window.rs:1336
 #, rust-format
 msgid "There was a problem ending a process"
 msgid_plural "There were problems ending {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses bitirilərkən problem yarandı"
+msgstr[1] "{} proses bitirilərkən problemlər yarandı"
 
-#: src/ui/window.rs:1328
+#: src/ui/window.rs:1342
 #, rust-format
 msgid "There was a problem halting a process"
 msgid_plural "There were problems halting {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses dayandırılarkən problem yarandı"
+msgstr[1] "{} proses dayandırılarkən problemlər yarandı"
 
-#: src/ui/window.rs:1334
+#: src/ui/window.rs:1348
 #, rust-format
 msgid "There was a problem killing a process"
 msgid_plural "There were problems killing {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses öldürülərkən problem yarandı"
+msgstr[1] "{} proses öldürülərkən problemlər yarandı"
 
-#: src/ui/window.rs:1340
+#: src/ui/window.rs:1354
 #, rust-format
 msgid "There was a problem continuing a process"
 msgid_plural "There were problems continuing {} processes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Proses davam etdirilərkən problem yarandı"
+msgstr[1] "{} proses davam etdirilərkən problemlər yarandı"
 
-#: src/ui/window.rs:1350
+#: src/ui/window.rs:1364
 #, rust-format
 msgid "There was a problem ending {}"
-msgstr ""
+msgstr "{} bitirilərkən problem yarandı"
 
-#: src/ui/window.rs:1351
+#: src/ui/window.rs:1365
 #, rust-format
 msgid "There was a problem halting {}"
-msgstr ""
+msgstr "{} dayandırılarkən problem yarandı"
 
-#: src/ui/window.rs:1352
+#: src/ui/window.rs:1366
 #, rust-format
 msgid "There was a problem killing {}"
-msgstr ""
+msgstr "{} öldürülərkən problem yarandı"
 
-#: src/ui/window.rs:1353
+#: src/ui/window.rs:1367
 #, rust-format
 msgid "There was a problem continuing {}"
-msgstr ""
+msgstr "{} davam etdirilərkən problem yarandı"
 
 #: src/utils/units.rs:91
 #, rust-format
@@ -1500,7 +1411,7 @@ msgstr "{} RiB"
 #: src/utils/units.rs:166 src/utils/units.rs:180
 #, rust-format
 msgid "{} QiB"
-msgstr ""
+msgstr "{} QiB"
 
 #: src/utils/units.rs:206 src/utils/units.rs:223
 #, rust-format
@@ -1555,7 +1466,7 @@ msgstr "{} RB/san"
 #: src/utils/units.rs:216
 #, rust-format
 msgid "{} QB/s"
-msgstr ""
+msgstr "{} QB/san"
 
 #: src/utils/units.rs:224
 #, rust-format
@@ -1605,7 +1516,7 @@ msgstr "{} RiB/san"
 #: src/utils/units.rs:233
 #, rust-format
 msgid "{} QiB/s"
-msgstr ""
+msgstr "{} QiB/san"
 
 #: src/utils/units.rs:247 src/utils/units.rs:264
 #, rust-format
@@ -1660,7 +1571,7 @@ msgstr "{} Rb/san"
 #: src/utils/units.rs:257
 #, rust-format
 msgid "{} Qb/s"
-msgstr ""
+msgstr "{} Qb/san"
 
 #: src/utils/units.rs:265
 #, rust-format
@@ -1710,7 +1621,7 @@ msgstr "{} Rib/san"
 #: src/utils/units.rs:274
 #, rust-format
 msgid "{} Qib/s"
-msgstr ""
+msgstr "{} Qib/san"
 
 #: src/utils/units.rs:281
 #, rust-format
@@ -1770,114 +1681,114 @@ msgstr "{} QHs"
 #: src/utils/units.rs:298
 #, rust-format
 msgid "{} W"
-msgstr ""
+msgstr "{} W"
 
 #: src/utils/units.rs:299
 #, rust-format
 msgid "{} kW"
-msgstr ""
+msgstr "{} kW"
 
 #: src/utils/units.rs:300
 #, rust-format
 msgid "{} MW"
-msgstr ""
+msgstr "{} MW"
 
 #: src/utils/units.rs:301
 #, rust-format
 msgid "{} GW"
-msgstr ""
+msgstr "{} GW"
 
 #: src/utils/units.rs:302
 #, rust-format
 msgid "{} TW"
-msgstr ""
+msgstr "{} TW"
 
 #: src/utils/units.rs:303
 #, rust-format
 msgid "{} PW"
-msgstr ""
+msgstr "{} PW"
 
 #: src/utils/units.rs:304
 #, rust-format
 msgid "{} EW"
-msgstr ""
+msgstr "{} EW"
 
 #: src/utils/units.rs:305
 #, rust-format
 msgid "{} ZW"
-msgstr ""
+msgstr "{} ZW"
 
 #: src/utils/units.rs:306
 #, rust-format
 msgid "{} YW"
-msgstr ""
+msgstr "{} YW"
 
 #: src/utils/units.rs:307
 #, rust-format
 msgid "{} RW"
-msgstr ""
+msgstr "{} RW"
 
 #: src/utils/units.rs:308
 #, rust-format
 msgid "{} QW"
-msgstr ""
+msgstr "{} QW"
 
 #: src/utils/units.rs:317 src/utils/units.rs:331
 #, rust-format
 msgid "{} Wh"
-msgstr ""
+msgstr "{} Wh"
 
 #: src/utils/units.rs:318 src/utils/units.rs:332
 #, rust-format
 msgid "{} kWh"
-msgstr ""
+msgstr "{} kWh"
 
 #: src/utils/units.rs:319 src/utils/units.rs:333
 #, rust-format
 msgid "{} MWh"
-msgstr ""
+msgstr "{} MWh"
 
 #: src/utils/units.rs:320 src/utils/units.rs:334
 #, rust-format
 msgid "{} GWh"
-msgstr ""
+msgstr "{} GWh"
 
 #: src/utils/units.rs:321 src/utils/units.rs:335
 #, rust-format
 msgid "{} TWh"
-msgstr ""
+msgstr "{} TWh"
 
 #: src/utils/units.rs:322 src/utils/units.rs:336
 #, rust-format
 msgid "{} PWh"
-msgstr ""
+msgstr "{} PWh"
 
 #: src/utils/units.rs:323 src/utils/units.rs:337
 #, rust-format
 msgid "{} EWh"
-msgstr ""
+msgstr "{} EWh"
 
 #: src/utils/units.rs:324 src/utils/units.rs:338
 #, rust-format
 msgid "{} ZWh"
-msgstr ""
+msgstr "{} ZWh"
 
 #: src/utils/units.rs:325 src/utils/units.rs:339
 #, rust-format
 msgid "{} YWh"
-msgstr ""
+msgstr "{} YWh"
 
 #: src/utils/units.rs:326 src/utils/units.rs:340
 #, rust-format
 msgid "{} RWh"
-msgstr ""
+msgstr "{} RWh"
 
 #: src/utils/units.rs:327 src/utils/units.rs:341
 #, rust-format
 msgid "{} QWh"
-msgstr ""
+msgstr "{} QWh"
 
 #: src/utils/units.rs:347
 #, rust-format
 msgid "{} TOPs"
-msgstr ""
+msgstr "{} TOPs"
