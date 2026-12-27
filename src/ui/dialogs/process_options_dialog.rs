@@ -37,6 +37,7 @@ mod imp {
         pub select_all_button: TemplateChild<gtk::Button>,
 
         pub cpu_rows: RefCell<Vec<adw::SwitchRow>>,
+        pub affinity_changed: Cell<bool>,
 
         pub pid: Cell<libc::pid_t>,
     }
@@ -152,6 +153,7 @@ impl ResProcessOptionsDialog {
                 self,
                 move |_| {
                     let imp = this.imp();
+                    imp.affinity_changed.set(true);
 
                     // if all switch rows are disabled, disable the apply button
                     let setting = imp.cpu_rows.borrow().iter().any(adw::SwitchRow::is_active);
@@ -210,12 +212,17 @@ impl ResProcessOptionsDialog {
                     async move {
                         let imp = this.imp();
 
-                        let affinity: Vec<_> = imp
+                        let mut affinity: Vec<_> = imp
                             .cpu_rows
                             .borrow()
                             .iter()
                             .map(adw::SwitchRow::is_active)
                             .collect();
+
+                        // an empty affinity is ignored, the process keeps the CPUs it has
+                        if !imp.affinity_changed.get() {
+                            affinity.clear();
+                        }
 
                         let _ = sender
                             .send(Action::AdjustProcess(

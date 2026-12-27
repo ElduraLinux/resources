@@ -80,7 +80,7 @@ impl StatFields {
 // /proc/<pid>/status
 
 static RE_UID: Lazy<Regex> = lazy_regex!(r"Uid:\s*(\d+)");
-static RE_AFFINITY: Lazy<Regex> = lazy_regex!(r"Cpus_allowed:\s*([0-9A-Fa-f]+)");
+static RE_AFFINITY: Lazy<Regex> = lazy_regex!(r"Cpus_allowed:\s*([0-9A-Fa-f,]+)");
 static RE_RSS_ANON: Lazy<Regex> = lazy_regex!(r"RssAnon:\s*([0-9]+)\s*kB");
 static RE_RSS_SHMEM: Lazy<Regex> = lazy_regex!(r"RssShmem:\s*([0-9]+)\s*kB");
 static RE_RSS_FILE: Lazy<Regex> = lazy_regex!(r"RssFile:\s*([0-9]+)\s*kB");
@@ -113,20 +113,21 @@ impl StatusFields {
         }
     }
 
-    fn parse_affinity(status: &str) -> Vec<bool> {
-        let mut affinity = Vec::with_capacity(*NUM_CPUS);
+    fn parse_affinity(status: &str, num_cpus: usize) -> Vec<bool> {
+        let mut affinity = Vec::with_capacity(num_cpus);
 
         extract_from_regex::<String, _>(&RE_AFFINITY, status)
             .unwrap_or_default()
             .chars()
-            .map(|c| c.to_digit(16).unwrap_or_default())
+            // the mask is split into comma-separated groups of 32 CPUs
+            .filter_map(|c| c.to_digit(16))
             .rev()
             .for_each(|int| {
                 // we want the bits and there are 4 bits in a hex digit
                 (0..4).for_each(|i| {
                     // this should prevent wrong size affinity vecs if the thread count is not
                     // divisible by 4
-                    if affinity.len() < *NUM_CPUS {
+                    if affinity.len() < num_cpus {
                         affinity.push((int & (1 << i)) != 0);
                     }
                 });
@@ -138,7 +139,7 @@ impl StatusFields {
     pub fn parse(pid: libc::pid_t, status: &str) -> Result<Self> {
         let uid = Self::get_uid(status)?;
 
-        let affinity = Self::parse_affinity(status);
+        let affinity = Self::parse_affinity(status, *NUM_CPUS);
         trace!("Affinity of {pid} determined to be {affinity:?}");
 
         let swap_usage = extract_from_regex::<usize, _>(&RE_SWAP_USAGE, status)
@@ -216,5 +217,18 @@ impl IoFields {
             read_bytes,
             write_bytes,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    #[test]
+    fn affinity_with_more_than_32_cpus() {
+        let status = "Cpus_allowed:\t0002,00000001\nCpus_allowed_list:\t0,33\n";
+        let expected: Vec<bool> = (0..48).map(|i| i == 0 || i == 33).collect();
+        assert_eq!(StatusFields::parse_affinity(status, 48), expected);
     }
 }

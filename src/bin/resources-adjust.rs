@@ -46,5 +46,8 @@ fn adjust(id: i32, nice: i32, cpu_set: &CpuSet) {
         std::process::exit(error)
     }
 
-    let _ = sched_setaffinity(Pid::from_raw(id), cpu_set);
+    // an empty set leaves the affinity as it is
+    if *cpu_set != CpuSet::new() {
+        let _ = sched_setaffinity(Pid::from_raw(id), cpu_set);
+    }
 }
