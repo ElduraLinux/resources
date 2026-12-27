@@ -6,6 +6,7 @@ use process_data::pci_slot::PciSlot;
 use std::fmt::{Display, Formatter};
 use std::path::Path;
 use std::str::FromStr;
+use std::fs;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PcieLinkData {
@@ -39,31 +40,45 @@ impl LinkData<PcieLinkData> {
         let path = path.as_ref();
         trace!("Reading PCIe link data for {path:?}…");
 
-        let current_pcie_speed_raw = read_parsed::<String>(path.join("current_link_speed"))
-            .map(|x| x.trim().to_string())
-            .context("Could not read current link speed")?;
+        // Device path like /sys/bus/pci/devices/<dev_id> are symlinks to /sys/devices/pci0000.00/<dev1>/<dev2/<...> which gives us the pci device tree
+        let expanded_path = fs::canonicalize(path).unwrap();
+        let mut min_current_speed = None;
+        let mut min_max_speed = None;
+        let mut ancestors = expanded_path.ancestors();
+        while let Some(pci_device_path) = ancestors.next() && !pci_device_path.ends_with("devices") {
+            let current_pcie_speed_raw = if let Ok(value) = read_parsed::<String>(pci_device_path.join("current_link_speed"))
+                .map(|x| x.trim().to_string())
+                { value } else { continue; };
+    
+            let current_pcie_width_raw = if let Ok(value) = read_parsed::<String>(pci_device_path.join("current_link_width"))
+                .map(|x| x.trim().to_string())
+                { value } else { continue; };
+    
+            let mut current = PcieLinkData::parse(&current_pcie_speed_raw, &current_pcie_width_raw)
+                .context("Could not parse PCIE link data")?;
 
-        let current_pcie_width_raw = read_parsed::<String>(path.join("current_link_width"))
-            .map(|x| x.trim().to_string())
-            .context("Could not read current link width")?;
+            if let Some(ref mut min) = min_current_speed && current < *min {
+                *min = current;
+            } else { min_current_speed = Some(current) }
 
-        //Consider max values as optional
-        let max_pcie_speed_raw = read_parsed::<String>(path.join("max_link_speed"))
-            .map(|x| x.trim().to_string())
-            .context("Could not read max link speed");
+            //Consider max values as optional
+            let max_pcie_speed_raw = if let Ok(value) = read_parsed::<String>(pci_device_path.join("max_link_speed"))
+                .map(|x| x.trim().to_string())
+                { value } else { continue; };
+    
+            let max_pcie_width_raw = if let Ok(value) = read_parsed::<String>(pci_device_path.join("max_link_width"))
+                .map(|x| x.trim().to_string())
+                { value } else { continue; };
 
-        let max_pcie_width_raw = read_parsed::<String>(path.join("max_link_width"))
-            .map(|x| x.trim().to_string())
-            .context("Could not read max link width");
+            current = PcieLinkData::parse(&max_pcie_speed_raw, &max_pcie_width_raw)
+                .context("Could not parse PCIE link data")?;
 
-        let current = PcieLinkData::parse(&current_pcie_speed_raw, &current_pcie_width_raw)
-            .context("Could not parse PCIE link data")?;
-        let max = if let (Ok(speed), Ok(width)) = (max_pcie_speed_raw, max_pcie_width_raw) {
-            PcieLinkData::parse(&speed, &width)
-        } else {
-            Err(anyhow!("Could not parse max PCIe link"))
-        };
-        Ok(Self { current, max })
+            if let Some(ref mut min) = min_max_speed && current < *min {
+                *min = current;
+            } else { min_max_speed = Some(current); };
+        }
+
+        Ok(Self { current: min_current_speed.ok_or(anyhow!("Unable to determine PCIe link speed"))?, max: min_max_speed.ok_or(anyhow!("Unable to determine max PCIe link speed")) })
     }
 }
 
@@ -76,11 +91,21 @@ impl PcieLinkData {
             .context("Could not parse PCIe width")?;
         Ok(PcieLinkData { speed, width })
     }
+
+    fn get_speed(&self) -> f64 {
+        self.speed.get_speed() * self.width as f64
+    }
 }
 
 impl Display for PcieLinkData {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} ×{}", self.speed, self.width)
+    }
+}
+
+impl PartialOrd for PcieLinkData {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        self.get_speed().partial_cmp(&other.get_speed())
     }
 }
 
@@ -117,6 +142,20 @@ impl FromStr for PcieSpeed {
             "128.0 GT/s PCIe" => Ok(Self::Pcie70),
             "256.0 GT/s PCIe" => Ok(Self::Pcie80),
             _ => Err(anyhow!("Could not parse PCIe speed: '{s}'")),
+        }
+    }
+}
+impl PcieSpeed {
+    fn get_speed(&self) -> f64 {
+        match self {
+            PcieSpeed::Pcie10 => 2.5,
+            PcieSpeed::Pcie20 => 5.0,
+            PcieSpeed::Pcie30 => 8.0,
+            PcieSpeed::Pcie40 => 16.0,
+            PcieSpeed::Pcie50 => 32.0,
+            PcieSpeed::Pcie60 => 64.0,
+            PcieSpeed::Pcie70 => 128.0,
+            PcieSpeed::Pcie80 => 256.0,
         }
     }
 }
