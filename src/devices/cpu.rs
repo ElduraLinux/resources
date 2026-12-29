@@ -63,6 +63,24 @@ static RE_PROC_STAT: Lazy<Regex> = lazy_regex!(
     r"cpu\d+ *(?P<user>\d*) *(?P<nice>\d*) *(?P<system>\d*) *(?P<idle>\d*) *(?P<iowait>\d*) *(?P<irq>\d*) *(?P<softirq>\d*) *(?P<steal>\d*) *(?P<guest>\d*) *(?P<guest_nice>\d*)"
 );
 
+static QCOM_CPU_TEMPERATURE_PATHS: LazyLock<Vec<PathBuf>> = LazyLock::new(|| {
+    let regex = lazy_regex!(r"^cpu-[0-9]+-[0-9]+-[0-9]+-thermal$");
+
+    let paths: Vec<_> = glob("/sys/class/thermal/thermal_zone*")
+        .unwrap()
+        .flatten()
+        .filter(|path| {
+            read_parsed::<String>(path.join("type")).is_ok_and(|name| regex.is_match(name.trim()))
+        })
+        .map(|path| path.join("temp"))
+        .filter(|path| path.is_file())
+        .collect();
+
+    debug!("Found {} Qualcomm CPU thermal sensors", paths.len());
+
+    paths
+});
+
 static CPU_TEMPERATURE_PATH: LazyLock<Option<PathBuf>> = LazyLock::new(|| {
     search_for_hwmons(KNOWN_HWMONS, CORE_TEMP_LABEL)
         .or_else(|| search_for_thermal_zones(KNOWN_THERMAL_ZONES))
@@ -345,6 +363,51 @@ impl CpuInfo {
         core_types
     }
 
+    fn read_cpu_topology() -> (Option<usize>, Option<usize>) {
+        use std::{collections::HashSet, fs};
+
+        let Ok(entries) = fs::read_dir("/sys/devices/system/cpu") else {
+            return (None, None);
+        };
+
+        let paths: Vec<_> = entries
+            .flatten()
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .strip_prefix("cpu")
+                    .is_some_and(|id| id.parse::<usize>().is_ok())
+            })
+            .map(|entry| entry.path().join("topology"))
+            .collect();
+
+        let packages: Option<HashSet<_>> = paths
+            .iter()
+            .map(|path| {
+                fs::read_to_string(path.join("physical_package_id"))
+                    .ok()
+                    .and_then(|id| id.trim().parse::<i32>().ok())
+                    .filter(|id| *id >= 0)
+            })
+            .collect();
+
+        let cores: Option<HashSet<_>> = paths
+            .iter()
+            .map(|path| {
+                fs::read_to_string(path.join("thread_siblings_list"))
+                    .ok()
+                    .map(|list| list.trim().to_owned())
+                    .filter(|list| !list.is_empty())
+            })
+            .collect();
+
+        (
+            packages.map(|ids| ids.len()).filter(|n| *n > 0),
+            cores.map(|ids| ids.len()).filter(|n| *n > 0),
+        )
+    }
+
     fn trade_mark_symbols<S: AsRef<str>>(s: S) -> String {
         s.as_ref()
             .replace("(R)", "®")
@@ -368,6 +431,20 @@ impl CpuInfo {
         )
         .context("unable to parse lscpu output to UTF-8")
         .map(Self::parse_lscpu)?;
+
+        if cpu_info.sockets.is_none() || cpu_info.physical_cpus.is_none() {
+            let (sockets, cores) = Self::read_cpu_topology();
+
+            cpu_info.sockets = cpu_info.sockets.or(sockets);
+            cpu_info.physical_cpus = cpu_info.physical_cpus.or(cores);
+        }
+
+        if cpu_info.virtualization.is_none()
+            && cpu_info.architecture.as_deref() == Some("aarch64")
+            && std::path::Path::new("/dev/kvm").exists()
+        {
+            cpu_info.virtualization = Some("KVM".into());
+        }
 
         // SoCs are better known by their own name than by the names of their cores
         if let Some(soc_name) = Self::devicetree_compatible()
@@ -505,6 +582,14 @@ pub fn get_cpu_usage() -> Vec<Result<(u64, u64)>> {
 ///
 /// Will return `Err` if there was no way to read the CPU temperature.
 pub fn get_temperature() -> Result<f32> {
+    if let Some(temperature) = QCOM_CPU_TEMPERATURE_PATHS
+        .iter()
+        .filter_map(|path| read_parsed::<f32>(path).ok())
+        .reduce(f32::max)
+    {
+        return Ok(temperature / 1000.0);
+    }
+
     if let Some(path) = CPU_TEMPERATURE_PATH.as_ref() {
         read_sysfs_thermal(path)
     } else {

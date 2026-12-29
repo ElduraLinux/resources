@@ -98,6 +98,7 @@ struct ParsedDrmFdinfo<'a> {
     pdev: Option<&'a str>,
 
     // Engine busy times (ns)
+    engine_gpu_ns: u64,
     engine_gfx_ns: u64,
     engine_render_ns: u64,
     engine_compute_ns: u64,
@@ -116,6 +117,7 @@ struct ParsedDrmFdinfo<'a> {
     total_cycles_vcs: Option<u64>,
 
     // Engine capacities (0 means absent -> normalized to 1)
+    cap_gpu: u32,
     cap_gfx: u32,
     cap_render: u32,
     cap_compute: u32,
@@ -191,6 +193,7 @@ fn parse_drm_fdinfo(content: &str) -> ParsedDrmFdinfo<'_> {
                 let engine = &drm_key["engine-capacity-".len()..];
                 if let Some(cap) = parse_drm_u32(value) {
                     match engine {
+                        "gpu" => parsed.cap_gpu = cap,
                         "gfx" => parsed.cap_gfx = cap,
                         "render" => parsed.cap_render = cap,
                         "compute" => parsed.cap_compute = cap,
@@ -209,6 +212,7 @@ fn parse_drm_fdinfo(content: &str) -> ParsedDrmFdinfo<'_> {
                 let engine = &drm_key["engine-".len()..];
                 if let Some(ns) = parse_drm_ns(value) {
                     match engine {
+                        "gpu" => parsed.engine_gpu_ns = ns,
                         "gfx" => parsed.engine_gfx_ns = ns,
                         "render" => parsed.engine_render_ns = ns,
                         "compute" => parsed.engine_compute_ns = ns,
@@ -330,6 +334,10 @@ pub(super) fn record_parsed_fdinfo(
                 vram_bytes: local,
             })
         }
+        "msm" => Some(GpuDriverStats::MsmStats {
+            gpu: EngineNs::new(parsed.engine_gpu_ns, parsed.cap_gpu),
+            mem_bytes: parsed.mem_memory.resolve(),
+        }),
         "v3d" => Some(GpuDriverStats::V3dStats {
             render: EngineNs::new(parsed.engine_render_ns, parsed.cap_render),
             compute: EngineNs::new(parsed.engine_csd_ns, parsed.cap_csd),
@@ -518,6 +526,41 @@ drm-resident-system0:\t4096 KiB
         assert_eq!(vram_bytes, Some(128 * 1024 * 1024));
         assert_eq!(mem_bytes, 128 * 1024 * 1024 + 4096 * 1024);
         assert_eq!(gpu.vram_usage(), 128 * 1024 * 1024);
+    }
+
+    #[test]
+    fn parses_msm_gpu_and_shared_memory() {
+        let content = "\
+drm-driver:\tmsm
+drm-client-id:\t54
+drm-engine-gpu:\t500000000 ns
+drm-total-memory:\t128 MiB
+drm-resident-memory:\t64 MiB
+drm-shared-memory:\t32 MiB
+";
+        let mut stats = DrmUsageStats::default();
+        let mut cache = HashMap::from([((DRM_CHAR_MAJOR, 128), GpuIdentifier::Enumerator(1))]);
+
+        record_parsed_fdinfo(
+            1000,
+            4,
+            Some((DRM_CHAR_MAJOR, 128)),
+            content,
+            &mut cache,
+            &mut stats,
+        );
+
+        let gpu = stats.gpu.get(&GpuIdentifier::Enumerator(1)).unwrap();
+        let driver_stats = gpu.clients[&GpuClientId::Drm(54)].driver_stats;
+
+        assert_eq!(
+            driver_stats,
+            GpuDriverStats::MsmStats {
+                gpu: EngineNs::new(500_000_000, 1),
+                mem_bytes: 64 * 1024 * 1024,
+            }
+        );
+        assert_eq!(driver_stats.vram(), None);
     }
 
     #[test]

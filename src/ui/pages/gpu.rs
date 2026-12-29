@@ -243,11 +243,7 @@ impl ResGPU {
         imp.temperature.graph().set_graph_color(0xa5, 0x1d, 0x2d);
         imp.temperature.graph().set_locked_max_y(None);
 
-        imp.manufacturer.set_text(
-            gpu.get_vendor()
-                .ok()
-                .map(|vendor| vendor.name().to_string()),
-        );
+        imp.manufacturer.set_text(gpu.vendor_name().ok());
 
         let pci_slot = match gpu.gpu_identifier() {
             GpuIdentifier::PciSlot(pci_slot) => Some(pci_slot.to_string()),
