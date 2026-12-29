@@ -410,6 +410,13 @@ fn client_fractions(
             }
         }
         (
+            GpuDriverStats::MsmStats { gpu: new_gpu, .. },
+            GpuDriverStats::MsmStats { gpu: old_gpu, .. },
+        ) => EngineFractions {
+            render: new_gpu.fraction(*old_gpu, elapsed_ns),
+            ..Default::default()
+        },
+        (
             GpuDriverStats::V3dStats {
                 render: new_render,
                 compute: new_compute,
@@ -651,6 +658,10 @@ pub enum GpuDriverStats {
         mem_bytes: u64,
         vram_bytes: Option<u64>,
     },
+    MsmStats {
+        gpu: EngineNs,
+        mem_bytes: u64,
+    },
 }
 
 impl GpuDriverStats {
@@ -660,6 +671,7 @@ impl GpuDriverStats {
             Self::AmdgpuStats { mem_bytes, .. }
             | Self::NvidiaStats { mem_bytes, .. }
             | Self::V3dStats { mem_bytes, .. }
+            | Self::MsmStats { mem_bytes, .. }
             | Self::XeStats { mem_bytes, .. }
             | Self::I915Stats { mem_bytes, .. } => Some(*mem_bytes),
         }
@@ -675,7 +687,7 @@ impl GpuDriverStats {
             | Self::I915Stats { vram_bytes, .. }
             | Self::XeStats { vram_bytes, .. } => *vram_bytes,
             Self::NvidiaStats { mem_bytes, .. } => Some(*mem_bytes),
-            Self::V3dStats { .. } => None,
+            Self::V3dStats { .. } | Self::MsmStats { .. } => None,
         }
     }
 
@@ -778,6 +790,9 @@ impl GpuDriverStats {
                 render.retain_high_water(*old_render);
                 compute.retain_high_water(*old_compute);
                 video.retain_high_water(*old_video);
+            }
+            (Self::MsmStats { gpu, .. }, Self::MsmStats { gpu: old_gpu, .. }) => {
+                gpu.retain_high_water(*old_gpu);
             }
             (
                 Self::V3dStats {

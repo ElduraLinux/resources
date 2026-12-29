@@ -1,5 +1,6 @@
 mod amd;
 mod intel;
+mod msm;
 mod nvidia;
 mod other;
 mod v3d;
@@ -7,6 +8,7 @@ mod v3d;
 use anyhow::{Context, Result, bail};
 use lazy_regex::{Lazy, Regex, lazy_regex};
 use log::{debug, info, trace};
+use msm::MsmGpu;
 use process_data::{gpu_usage::GpuIdentifier, pci_slot::PciSlot};
 use v3d::V3dGpu;
 
@@ -119,6 +121,7 @@ pub enum Gpu {
     Amd(AmdGpu),
     Intel(IntelGpu),
     Nvidia(NvidiaGpu),
+    Msm(MsmGpu),
     V3d(V3dGpu),
     Other(OtherGpu),
 }
@@ -211,6 +214,7 @@ impl std::ops::Deref for Gpu {
             Self::Amd(gpu) => gpu,
             Self::Intel(gpu) => gpu,
             Self::Nvidia(gpu) => gpu,
+            Self::Msm(gpu) => gpu,
             Self::V3d(gpu) => gpu,
             Self::Other(gpu) => gpu,
         }
@@ -325,6 +329,17 @@ impl Gpu {
                 )),
                 "NVIDIA",
             )
+        } else if msm::DRIVER_NAMES.contains(&driver.as_str()) {
+            (
+                Self::Msm(MsmGpu::new(
+                    device,
+                    gpu_identifier,
+                    driver,
+                    path.to_path_buf(),
+                    hwmon_vec.first().cloned(),
+                )),
+                "MSM",
+            )
         } else if driver == "v3d" {
             (
                 Self::V3d(V3dGpu::new(
@@ -358,6 +373,13 @@ impl Gpu {
         trace!("Created GPU object of {path:?}: {gpu:?}");
 
         Ok(gpu)
+    }
+
+    pub fn vendor_name(&self) -> Result<String> {
+        match self {
+            Self::Msm(_) => Ok("Qualcomm".to_owned()),
+            _ => self.get_vendor().map(|vendor| vendor.name().to_owned()),
+        }
     }
 
     pub fn get_vendor(&self) -> Result<&'static Vendor> {
